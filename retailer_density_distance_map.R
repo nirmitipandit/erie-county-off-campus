@@ -272,17 +272,26 @@ metrics <- c(
 )
 
 m <- leaflet() |>
-  addProviderTiles("Esri.WorldGrayCanvas") |>
+  addMapPane("polys",   zIndex = 410) |>
+  addMapPane("retail",  zIndex = 420) |>
+  addMapPane("inst",    zIndex = 430) |>
+  addTiles(
+    urlTemplate = "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    attribution = "&copy; OpenStreetMap contributors",
+    options = tileOptions(maxZoom = 19)
+  ) |>
   addPolygons(
     data = tracts_ll, group = "Tract retailer density (all NAICS)",
     fillColor = ~pal_tr(density), fillOpacity = 0.5,
     color = "#555555", weight = 0.5,
+    options = pathOptions(pane = "polys"),
     label = ~paste0("Tract ", GEOID, ": ", n_retail, " retailers (",
                     round(density, 1), "/sq mi)")
   ) |>
   addPolygons(
     data = county_ll, group = "County boundary",
-    fill = FALSE, color = "#000000", weight = 2
+    fill = FALSE, color = "#000000", weight = 2,
+    options = pathOptions(pane = "polys")
   )
 
 base_groups <- character()
@@ -297,8 +306,9 @@ for (nm in names(buffers)) {
     m <- m |>
       addPolygons(
         data = b_ll, group = grp,
-        fillColor = pal(vals), fillOpacity = 0.45,
+        fillColor = pal(vals), fillOpacity = 0.35,
         color = "#333333", weight = 1,
+        options = pathOptions(pane = "polys"),
         popup = popups,
         label = paste0(b_ll$institution, ": ",
                        round(vals, 1), " per sq mi (", lab, ")")
@@ -318,22 +328,18 @@ for (code in naics_targets) {
       data = pts, group = grp,
       radius = 3, stroke = FALSE, fillOpacity = 0.8,
       color = pal_naics(code),
+      options = pathOptions(pane = "retail"),
       label = paste0(ifelse(is.na(pts$name), "Unnamed", pts$name),
                      " (NAICS ", code, ")")
     )
 }
 
-inst_icon <- awesomeIcons(
-  icon = "graduation-cap",
-  library = "fa",
-  markerColor = "darkblue",
-  iconColor = "#ffffff"
-)
-
 m <- m |>
-  addAwesomeMarkers(
+  addCircleMarkers(
     data = inst_ll, group = "Institutions",
-    icon = inst_icon,
+    radius = 8, color = "#ffffff", weight = 2,
+    fillColor = "#08306b", fillOpacity = 1,
+    options = pathOptions(pane = "inst"),
     label = ~institution,
     popup = ~paste0("<strong>", htmlEscape(institution), "</strong><br>",
                     htmlEscape(address))
