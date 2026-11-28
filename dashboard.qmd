@@ -39,86 +39,18 @@ This interactive dashboard displays results of the food access examination for t
 #| warning: false
 #| message: false
 
-institutions <- read.csv(
-  "data/processed/eriecounty_institutions_geocoded.csv",
-  stringsAsFactors = FALSE,
-  fileEncoding = "UTF-8"
-)
+library(leaflet)
 
-required_columns <- c(
-  "institution",
-  "address",
-  "latitude",
-  "longitude"
-)
+map_path <- "data/processed/institution_retail_map.rds"
 
-missing_columns <- setdiff(
-  required_columns,
-  names(institutions)
-)
-
-if (length(missing_columns) > 0L) {
+if (!file.exists(map_path)) {
   stop(
-    "The institution CSV is missing these required columns: ",
-    paste(missing_columns, collapse = ", "),
+    "Map file not found. Run retailer_density_distance_map.R first.",
     call. = FALSE
   )
 }
 
-institutions$latitude <- suppressWarnings(
-  as.numeric(
-    trimws(as.character(institutions$latitude))
-  )
-)
-
-institutions$longitude <- suppressWarnings(
-  as.numeric(
-    trimws(as.character(institutions$longitude))
-  )
-)
-
-valid_coordinates <- with(
-  institutions,
-  is.finite(latitude) &
-    is.finite(longitude) &
-    latitude >= -90 &
-    latitude <= 90 &
-    longitude >= -180 &
-    longitude <= 180
-)
-
-institutions <- institutions[
-  valid_coordinates,
-  ,
-  drop = FALSE
-]
-
-if (nrow(institutions) == 0L) {
-  stop(
-    "No usable coordinates found. Run geocode_institutions.r first.",
-    call. = FALSE
-  )
-}
-
-leaflet(institutions) |>
-  addTiles() |>
-  addMarkers(
-    lng = ~longitude,
-    lat = ~latitude,
-    label = ~institution,
-    popup = ~paste0(
-      "<strong>",
-      htmltools::htmlEscape(institution),
-      "</strong><br>",
-      htmltools::htmlEscape(address)
-    )
-  ) |>
-  fitBounds(
-    lng1 = max(-180, min(institutions$longitude) - 0.01),
-    lat1 = max(-90, min(institutions$latitude) - 0.01),
-    lng2 = min(180, max(institutions$longitude) + 0.01),
-    lat2 = min(90, max(institutions$latitude) + 0.01)
-  )
+readRDS(map_path)
 ```
 
 ***

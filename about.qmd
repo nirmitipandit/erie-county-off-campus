@@ -44,13 +44,61 @@ knitr::opts_chunk$set(cache=TRUE)  # cache the results for quick compiling
 
 ## Data & Sources
 
-NYSED Higher Education Institution Directory\
+### NYSED Higher Education Institution Directory
 [**NYSED Erie County profile**](https://data.nysed.gov/profile.php?county=14)\
 *New York State Education Department*
 
 The institution list is extracted from the higher education institutions section of NYSED's Erie County profile. Institutions listed in the separate closed institutions section are excluded. The extraction is run separately in RStudio. This webpage displays the saved Markdown table; rendering the website does not refresh the institution list.
 
 Geography: Erie County, New York
+
+### North American Industry Classification System (NAICS)
+[**2022 NAICS**](https://www.census.gov/naics/?58967?yearbck=2022)\
+*United States Census Bureau*
+
+NAICS is the standard used by Federal statistical agencies in classifying business establishments for the purpose of collecting, analyzing, and publishing statistical data related to the U.S. business economy.
+
+The 2022 NAICS codes were used to identify data for the food-related businesses defined in this project. Businesses listed under the following NAICS codes were extracted for Erie County registration profile, inspection grades, and address information.
+
+
+*44-45 = Retail Trade*
+
+::: {.callout-tip collapse="true" appearance="minimal" title="445: Food and Beverage Retailers"}
+
+Definition: This sub sector primarily include retail general or specialized lines of food and beverage products. They have a fixed point-of-sale locations with special equipment (e.g.: freezers, refrigerated display cases, refrigerators) for displaying food and beverage products, including vending machine operators.
+
+Use: Businesses registered under this code as considered to be the primary sub sector for evaluating an urban food environment, simply due to the vast range of establishments that can be defined in this category. For the purposes of this project, we assume that although necessary, these establishments provide a limited view of what we consider as sources of food access for students in higher educational institutions. Expanding the project scope to other types of retailers and businesses provides interesting points for further data exploration. Since this project website serves as a starter resource for public experimentation, we are going beyond traditional understanding of what a 'food-related' business looks like in higher education.
+
+:::
+
+::: {.callout-tip collapse="true" appearance="minimal" title="455: General Merchandise Retailers"}
+
+Definition: This industry sub sector offers new general merchandise, including department stores, warehouse clubs, superstores, or super centers.
+
+Use: The data for this sub sector is used to outline the scale of food access for higher educational institutions, and can be used to examine the relationship between urban planning factors like transportation, affordability, mixed use development, etc. and the local food economy.
+
+:::
+
+::: {.callout-tip collapse="true" appearance="minimal" title="456: Health and Personal Care Retailers"}
+
+Definition: This sub sector includes retail health and personal care merchandise.
+
+Use: Since establishments registered under this industry sub sector work in providing specialized products and services, including pharmacists, opticians, etc., information about businesses that have an indirect impact on food access for higher education institutions is used to measure the effectiveness of customer service.
+
+:::
+
+*72 = Accommodation and Food Services*
+
+::: {.callout-tip collapse="true" appearance="minimal" title="722: Food Services and Drinking Places"}
+
+Definition: This industry sub sector prepare meals, snacks, and beverages to customer order for immediate on-premises and off-premises consumption.
+
+Use: This sub sector helps inform the level and nature of the daily impact businesses have in improving or reducing food access in areas surrounding higher education institutions.
+
+:::
+
+Geography: Census Tracts in Erie County, NY.
+
 
 ```{r, message=FALSE, warning=FALSE}
 n=20
@@ -96,7 +144,6 @@ spatial resolution](https://ris.utwente.nl/ws/portalfiles/portal/451794331/s1257
 
 placeholder text to be added as I finalize more project details. Thank you for reading!
 :::
-
 
 
 
