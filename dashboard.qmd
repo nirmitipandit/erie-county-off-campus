@@ -164,34 +164,74 @@ Overall, the county has fewer than 500 food retailers available within 1-mile bu
 
 ```{r}
 #| label: voucher-chart
+#| code-fold: true
+#| code-summary: "Show code"
+#| label: fig-bar-snap-type
+#| echo: false
+#| warning: false
+#| message: false
+#| fig-width: 10
+#| fig-height: 5.5
+#| fig-dpi: 300
+#| fig-cap: "SNAP-accepting retailers by store type in Erie County, NY"
+#| lightbox: true
 
-lungDeaths <- cbind(
-  datasets::mdeaths,
-  datasets::fdeaths
+library(dplyr)
+library(readr)
+library(stringr)
+library(forcats)
+library(here)
+library(ggplot2)
+
+type_labels <- c(
+  "Convenience Store"   = "Convenience store",
+  "Other"               = "Other",
+  "Grocery Store"       = "Grocery store",
+  "Supermarket"         = "Supermarket",
+  "Super Store"         = "Super store",
+  "Farmers and Markets" = "Farmers & markets",
+  "Specialty Store"     = "Specialty store"
 )
 
-colnames(lungDeaths) <- c(
-  "mdeaths",
-  "fdeaths"
-)
+buf_cols <- c("#fff7b2", "#fdd977", "#f7a35c", "#e8636b", "#a8326e")
 
-dygraph(
-  lungDeaths,
-  main = "Deaths from Lung Diseases in the UK"
+snap <- read_csv(
+  here("data", "raw", "ERIE_SNAP_Retailer_Location_data.csv"),
+  col_types = cols(.default = "c"),
+  show_col_types = FALSE
 ) |>
-  dySeries(
-    "mdeaths",
-    label = "Male"
-  ) |>
-  dySeries(
-    "fdeaths",
-    label = "Female"
-  ) |>
-  dyOptions(
-    stackedGraph = TRUE
-  ) |>
-  dyRangeSelector(
-    height = 20
+  filter(toupper(County) == "ERIE", State == "NY")
+
+bar_df <- snap |>
+  count(Store_Type, name = "value") |>
+  mutate(
+    pct   = value / sum(value),
+    type  = coalesce(type_labels[Store_Type], Store_Type),
+    type  = fct_reorder(type, value),               # biggest at top
+    label = paste0(value, " (", scales::percent(pct, accuracy = 0.1), ")")
+  )
+
+ggplot(bar_df, aes(value, type, fill = value)) +
+  geom_col(color = "white", linewidth = 0.8) +
+  geom_text(aes(label = label), hjust = -0.1, size = 3.3, color = "#222222") +
+  scale_fill_gradientn(
+    colors = buf_cols,
+    trans  = "sqrt",
+    limits = c(0, NA),
+    name   = "SNAP\nretailers"
+  ) +
+  scale_x_continuous(expand = expansion(mult = c(0, 0.15))) +
+  labs(x = "Number of SNAP-accepting retailers", y = NULL) +
+  theme_minimal(base_size = 11) +
+  theme(
+    panel.grid.major.y = element_blank(),
+    panel.grid.minor   = element_blank(),
+    panel.border       = element_rect(color = "#444444", fill = NA, linewidth = 0.6),
+    plot.margin        = margin(6, 10, 6, 6),
+    axis.text.y        = element_text(face = "bold", color = "#222222", size = 9),
+    axis.text.x        = element_text(color = "#222222", size = 9),
+    legend.position    = "right",
+    legend.key.height  = unit(0.9, "cm")
   )
 ```
 
