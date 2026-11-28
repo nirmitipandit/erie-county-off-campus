@@ -178,20 +178,29 @@ make_buffers <- function(miles) {
 buffers <- lapply(buffer_miles, make_buffers)
 names(buffers) <- paste(buffer_miles, "mile")
 
-buffer_popup <- function(b) {
-  vapply(seq_len(nrow(b)), function(i) {
-    counts <- vapply(naics_targets, function(code) {
-      paste0(naics_labels[[code]], " (", code, "): ",
-             b[[paste0("n_", code)]][i])
+# Popup for institution markers. Holds both radii; CSS shows only the
+# one matching the selected buffer layer.
+inst_popup <- function(b_list) {
+  vapply(seq_len(nrow(b_list[[1]])), function(i) {
+    blocks <- vapply(names(b_list), function(nm) {
+      b   <- b_list[[nm]]
+      cls <- paste0("r-", gsub("[^0-9]", "", nm))   # r-05, r-1
+      lines <- vapply(naics_targets, function(code) {
+        paste0(htmlEscape(naics_labels[[code]]), " (", code, "): ",
+               b[[paste0("n_", code)]][i], "<br>")
+      }, character(1))
+      paste0("<div class='", cls, "'><b>", htmlEscape(nm), " buffer</b><br>",
+             paste(lines, collapse = ""),
+             "<b>Total: ", b$n_total[i], "</b><br>",
+             "Density: ", round(b$density[i], 1), " per sq mi</div>")
     }, character(1))
     paste0(
-      "<strong>", htmlEscape(b$institution[i]), "</strong><br>",
-      htmlEscape(b$address[i]), "<hr>",
-      "<b>", b$radius[i], "-mile buffer</b><br>",
-      paste(htmlEscape(counts), collapse = "<br>"),
-      "<br><b>Total: ", b$n_total[i], "</b><br>",
-      "Density: ", round(b$density[i], 1), " per sq mi"
-    )
+      "<div style='font-size:13px;line-height:1.35;'>",
+      "<b style='font-size:14px;'>",
+      toupper(htmlEscape(b_list[[1]]$institution[i])),
+      "</b><br>", htmlEscape(b_list[[1]]$address[i]),
+      "<hr style='margin:10px 0;border:0;border-top:1px solid #ddd;'>",
+      paste(blocks, collapse = ""), "</div>")
   }, character(1))
 }
 
@@ -257,106 +266,134 @@ plot(st_geometry(inst_sf), add = TRUE, pch = 3, col = "red")
 # 7. Build the leaflet map
 # ----------------------------------------------------------
 
-pal_tr    <- colorNumeric("Blues", domain = tracts$density)
-pal_naics <- colorFactor("Set1", domain = naics_targets)
+pal_tr     <- colorNumeric("Blues", domain = tracts$density)
+pal_tr_rev <- colorNumeric("Blues", domain = tracts$density, reverse = TRUE)
+
+buf_cols <- c("#fff7b2", "#fdd977", "#f7a35c", "#e8636b", "#a8326e")
 
 tracts_ll <- st_transform(tracts, 4326)
 county_ll <- st_transform(erie_county, 4326)
 inst_ll   <- st_transform(inst_sf, 4326)
-retail_ll <- st_transform(retail, 4326)
+buf_ll    <- lapply(buffers, st_transform, 4326)
 
-metrics <- c(
-  "All NAICS" = "dens_all",
-  setNames(paste0("dens_", naics_targets),
-           paste0(naics_targets, " ", naics_labels))
-)
+# Same row order as inst_sf, so row i is the same institution in every layer
+inst_ll$popup_html <- inst_popup(buf_ll)
 
-m <- leaflet() |>
-  addMapPane("polys",   zIndex = 410) |>
-  addMapPane("retail",  zIndex = 420) |>
-  addMapPane("inst",    zIndex = 430) |>
+tract_grp   <- "Tract retailer density"
+county_grp  <- "County boundary"
+inst_grp    <- "Institutions"
+buffer_grps <- paste(names(buffers), "buffers")   # "0.5 mile buffers", ...
+
+# Legend helper: low values at top, like the reference image
+rev_labels <- labelFormat(transform = function(x) sort(x, decreasing = TRUE))
+
+css <- tags$style(HTML("
+  .leaflet-container { font-family: 'Helvetica Neue', Arial, sans-serif; }
+  .leaflet-control-layers { border-radius: 8px;
+     box-shadow: 0 1px 6px rgba(0,0,0,.2);
+     border: 1px solid #ccc; padding: 4px 6px; }
+  .leaflet-control-layers-separator { margin: 6px -6px; }
+  .leaflet-popup-content-wrapper { border-radius: 14px; padding: 6px 8px;
+     box-shadow: 0 3px 14px rgba(0,0,0,.3); }
+  .leaflet-popup-content { margin: 12px 14px; }
+  .info.legend { background: rgba(255,255,255,.92); border-radius: 8px;
+     box-shadow: 0 1px 6px rgba(0,0,0,.2); padding: 8px 10px;
+     font-size: 13px; }
+  .legend-title { font-weight: 700; font-size: 15px; }
+  .src-note { background: rgba(255,255,255,.92); border-radius: 6px;
+     padding: 5px 9px; font-size: 12px; color: #333;
+     box-shadow: 0 1px 6px rgba(0,0,0,.15); }
+  .leaflet-container.sel-05 .r-1  { display: none; }
+  .leaflet-container.sel-1  .r-05 { display: none; }
+"))
+
+m <- leaflet(options = leafletOptions(zoomControl = TRUE)) |>
+  addMapPane("polys", zIndex = 410) |>
+  addMapPane("inst",  zIndex = 640) |>          # institutions always on top
   addTiles(
     urlTemplate = "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
     attribution = "&copy; OpenStreetMap contributors",
     options = tileOptions(maxZoom = 19)
   ) |>
   addPolygons(
-    data = tracts_ll, group = "Tract retailer density (all NAICS)",
-    fillColor = ~pal_tr(density), fillOpacity = 0.5,
-    color = "#555555", weight = 0.5,
+    data = tracts_ll, group = tract_grp,
+    fillColor = ~pal_tr(density), fillOpacity = 0.6,
+    color = "#9aa5b1", weight = 0.6,
     options = pathOptions(pane = "polys"),
     label = ~paste0("Tract ", GEOID, ": ", n_retail, " retailers (",
                     round(density, 1), "/sq mi)")
   ) |>
+  addLegend("bottomleft", pal = pal_tr_rev, values = tracts_ll$density,
+            labFormat = rev_labels, title = "Tract density<br>(per sq mi)",
+            group = tract_grp, opacity = 0.9) |>
   addPolygons(
-    data = county_ll, group = "County boundary",
-    fill = FALSE, color = "#000000", weight = 2,
+    data = county_ll, group = county_grp,
+    fill = FALSE, color = "#6b7280", weight = 1.5,
     options = pathOptions(pane = "polys")
   )
 
-base_groups <- character()
-for (nm in names(buffers)) {
-  b_ll <- st_transform(buffers[[nm]], 4326)
-  popups <- buffer_popup(b_ll)
-  for (lab in names(metrics)) {
-    vals <- b_ll[[metrics[[lab]]]]
-    pal  <- colorNumeric("YlOrRd", domain = c(0, max(vals, 1e-6)))
-    grp  <- paste0(lab, " | ", nm, " buffer")
-    base_groups <- c(base_groups, grp)
-    m <- m |>
-      addPolygons(
-        data = b_ll, group = grp,
-        fillColor = pal(vals), fillOpacity = 0.35,
-        color = "#333333", weight = 1,
-        options = pathOptions(pane = "polys"),
-        popup = popups,
-        label = paste0(b_ll$institution, ": ",
-                       round(vals, 1), " per sq mi (", lab, ")")
-      ) |>
-      addLegend("bottomright", pal = pal, values = vals,
-                title = paste0(lab, "<br>per sq mi"), group = grp)
-  }
-}
+buf_domain <- c(0, 120)
+pal_buf     <- colorNumeric(buf_cols, domain = buf_domain)
+pal_buf_rev <- colorNumeric(buf_cols, domain = buf_domain, reverse = TRUE)
 
-retail_groups <- character()
-for (code in naics_targets) {
-  grp <- paste0("Retailers: ", code, " ", naics_labels[[code]])
-  retail_groups <- c(retail_groups, grp)
-  pts <- retail_ll[retail_ll$naics3 == code, ]
+for (k in seq_along(buf_ll)) {
+  b_ll <- buf_ll[[k]]
+  vals <- b_ll$density
+  cols <- pal_buf(pmin(vals, buf_domain[2]))   # values above 120 take the top color
   m <- m |>
-    addCircleMarkers(
-      data = pts, group = grp,
-      radius = 3, stroke = FALSE, fillOpacity = 0.8,
-      color = pal_naics(code),
-      options = pathOptions(pane = "retail"),
-      label = paste0(ifelse(is.na(pts$name), "Unnamed", pts$name),
-                     " (NAICS ", code, ")")
+    addPolygons(
+      data = b_ll, group = buffer_grps[k],
+      fillColor = cols, fillOpacity = 0.55,
+      color = cols, weight = 1,
+      options = pathOptions(pane = "polys"),
+      label = paste0(b_ll$institution, ": ", round(vals, 1), " per sq mi")
     )
 }
 
 m <- m |>
+  addLegend("bottomright", pal = pal_buf_rev, values = buf_domain,
+            bins = c(0, 20, 40, 60, 80, 100, 120),
+            labFormat = rev_labels,
+            title = "Buffer density<br>(per sq mi)",
+            opacity = 0.9)
+
+m <- m |>
   addCircleMarkers(
-    data = inst_ll, group = "Institutions",
-    radius = 8, color = "#ffffff", weight = 2,
-    fillColor = "#08306b", fillOpacity = 1,
+    data = inst_ll, group = inst_grp,
+    radius = 3, color = "#6b5b4b", weight = 1,
+    fillColor = "#6b5b4b", fillOpacity = 0.8,
     options = pathOptions(pane = "inst"),
     label = ~institution,
-    popup = ~paste0("<strong>", htmlEscape(institution), "</strong><br>",
-                    htmlEscape(address))
+    popup = ~popup_html,
+    popupOptions = popupOptions(maxWidth = 340, maxHeight = 360)
   ) |>
   addLayersControl(
-    baseGroups    = base_groups,
-    overlayGroups = c(retail_groups,
-                      "Tract retailer density (all NAICS)",
-                      "County boundary", "Institutions"),
-    options = layersControlOptions(collapsed = FALSE)
+    baseGroups    = buffer_grps,
+    overlayGroups = c(tract_grp, county_grp, inst_grp),
+    position      = "topright",
+    options       = layersControlOptions(collapsed = FALSE)
   ) |>
-  hideGroup(c(retail_groups, "Tract retailer density (all NAICS)")) |>
+  hideGroup(tract_grp) |>
   addControl(
-    html = paste0("<small>NAICS ", paste(naics_targets, collapse = ", "),
-                  "<br>Source: ", source_note, "</small>"),
-    position = "topright"
-  )
+    html = paste0("<div class='src-note'>NAICS ",
+                  paste(naics_targets, collapse = ", "),
+                  "<br>Source: ", source_note, "</div>"),
+    position = "bottomleft"
+  ) |>
+  prependContent(css) |>
+  onRender("
+    function(el, x) {
+      var map = this;
+      function setSel(name) {
+        var key = name.indexOf('0.5') === 0 ? 'sel-05' : 'sel-1';
+        el.classList.remove('sel-05', 'sel-1');
+        el.classList.add(key);
+      }
+      map.on('baselayerchange', function(e) { setSel(e.name); });
+      var radios = el.querySelectorAll('.leaflet-control-layers-base input');
+      if (radios.length > 1) radios[radios.length - 1].click();  // default: 1 mile
+    }
+  ")
 
 bb <- st_bbox(st_buffer(inst_sf, max(buffer_miles) * ft_per_mi)) |>
   st_as_sfc() |> st_transform(4326) |> st_bbox()

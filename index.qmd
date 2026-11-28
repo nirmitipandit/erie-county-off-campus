@@ -22,13 +22,14 @@ By creating an interactive web page for spatial analysis, this project utilizes 
 
 Demographic selection is not the only variable that lacks comprehensive analysis. [Studies show that existing research trends surrounding food and nutritional access often overlook all five dimensions from context-specific methodologies](https://doi.org/10.1016/j.jneb.2022.02.017). This dearth in frame of reference, when handpicking only few aspects of the food environment as the central theses, leads to further disparities in how we evaluate the perceptions of healthy, nutritious food available to individuals in a community.
 
-## Whose food access are we looking at?
+## Where are the students located?
 
 ```{r}
 #| label: institution-map
 #| echo: false
 #| warning: false
 #| message: false
+#| fig-cap: "Higher education institutions included in spatial analysis"
 
 library(leaflet)
 
@@ -139,8 +140,7 @@ Data discrepancy example: SUNY Buffalo has three campuses across Erie County cou
 See [Next Steps](about.qmd#future-research-author-note) for further insights on future methodological and data processing steps for this project.
 :::
 
-# Conclusions
+***
+# Erie County's Higher Education Students at a Glance
 
-\[\~200 words\]
-
-Clear summary adequately describing the results and putting them in context. Discussion of further questions and ways to continue investigation.
+This demographic breakdown provides a larger picture of who we are studying in this project and how food insecurity impacts different groups of people. In urban planning studies, understanding representation of communities is inherently tied to articulating broader food systems goals of equity and inclusion for those who might be further isolated in research/practice.

@@ -24,20 +24,120 @@ This interactive dashboard displays results of the food access examination for t
 
 ::: {.callout-note collapse="true" icon=false title="Quick Access to Results"}
 
-* [Retailer density & distance from institutions](#map-density-distance)
+* [Type of retailers and their density around institutions](#map-density-distance)
 * [Number of retailers accepting SNAP/EBT or other voucher programs](#dygraph-vouchers)
 * [Average store operating hours throughout the week](#plot-storehours)
 * [Customer feedback & score of available retailers](#valuebox-feedback)
 
 :::
 
-### Retailer density and distance from institutions. {#map-density-distance}
+### Type of retailers and their density around institutions. {#map-density-distance}
 
 ```{r}
+#| code-fold: true
+#| code-summary: "Show code"
+#| label: heatmap-institutions-retail
+#| echo: false
+#| warning: false
+#| message: false
+#| column: screen-inset
+#| fig-height: 6.5
+#| fig-cap: "Figure 1: All food retailers available (by NAICS group) within 1-mile buffer of higher education institutions in Erie County"
+
+library(dplyr)
+library(tidyr)
+library(stringr)
+library(forcats)
+library(here)
+library(sf)
+library(ggplot2)
+
+# ---- Settings ------------------------------------------------
+heat_radius  <- 1      # 0.5 or 1 (miles)
+top_n_inst   <- 12     # institutions shown (largest totals)
+max_name_chr <- 50     # truncate very long institution names
+
+naics_targets <- c("445", "455", "456", "722")
+naics_labels  <- c(
+  "445" = "Food & beverage\nretailers",
+  "455" = "General merchandise\nretailers",
+  "456" = "Health & personal\ncare retailers",
+  "722" = "Food services &\ndrinking places"
+)
+
+# Same palette as the map buffers
+buf_cols <- c("#fff7b2", "#fdd977", "#f7a35c", "#e8636b", "#a8326e")
+
+# ---- Data ----------------------------------------------------
+buf <- st_read(
+  here("data", "processed", "institution_buffer_counts.geojson"),
+  quiet = TRUE
+) |>
+  st_drop_geometry() |>
+  filter(radius == heat_radius)
+
+long <- buf |>
+  select(institution, all_of(paste0("n_", naics_targets))) |>
+  pivot_longer(-institution, names_to = "code", values_to = "value") |>
+  mutate(code = sub("^n_", "", code))
+
+inst_totals <- long |>
+  group_by(institution) |>
+  summarise(total = sum(value), .groups = "drop") |>
+  slice_max(total, n = top_n_inst, with_ties = FALSE) |>
+  mutate(inst_label = make.unique(
+    paste0(str_trunc(institution, max_name_chr), "  (", total, ")"),
+    sep = " #"
+  ))
+
+hm <- long |>
+  inner_join(inst_totals, by = "institution") |>
+  mutate(
+    inst_label = fct_reorder(inst_label, total),   # biggest at top
+    type = factor(naics_labels[code], levels = naics_labels[naics_targets])
+  )
+
+# ---- Plot ----------------------------------------------------
+ggplot(hm, aes(type, inst_label, fill = value)) +
+  geom_tile(color = "white", linewidth = 0.8) +
+  geom_text(
+    aes(label = value,
+        color = value > 0.6 * max(value)),
+    size = 4, show.legend = FALSE
+  ) +
+  scale_color_manual(values = c(`TRUE` = "white", `FALSE` = "#222222")) +
+  scale_fill_gradientn(
+    colors = buf_cols,
+    trans  = "sqrt",                  # keeps small counts visible
+    limits = c(0, NA),
+    name   = "Retailers\nwithin buffer"
+  ) +
+  scale_x_discrete(position = "top") +
+  labs(
+    x = NULL, y = NULL,
+    caption = paste0("Counts within ", heat_radius,
+                     "-mile buffer. Institution totals in parentheses. ",
+                     "Color scale is square-root transformed.")
+  ) +
+  theme_minimal(base_size = 13) +
+  theme(
+    panel.grid      = element_blank(),
+    axis.text.x     = element_text(face = "bold", color = "#222222"),
+    axis.text.y     = element_text(color = "#222222"),
+    legend.position = "right"
+  )
+```
+***
+Figure 1 shows the number of food retailers available in each NAICS group for all thirteen higher education institutions in Erie County. Food service and drinking places represent the highest number of available businesses for all institutions, whereas health and personal care retailers seem to have the lowest representation. This shows that although students from each institution do have available food options around their institutions, it doesn't necessarily mean that they have access to healthy options or places that supplement their specific dietary and cultural needs. 
+
+```{r}
+#| code-fold: true
+#| code-summary: "Show code"
 #| label: institution-map
 #| echo: false
 #| warning: false
 #| message: false
+#| fig-cap: "Figure 2: Retailer density within 0.5- and 1-mile buffers around higher education institutions in Erie County"
 
 library(leaflet)
 
@@ -54,7 +154,9 @@ readRDS(map_path)
 ```
 
 ***
-This *placeholder* map shows the number of retailers around higher education institutions. Additionally, it also displays the distance between an institution and a retailer based on the parameters you set.
+The buffer map in Figure 2 shows the density of food retailers available around higher education institutions in Erie County. The city of Buffalo has the highest number and variety of retailers available for students across various institutions and census tracts. In contrast, the two extremes of the county boundaries along the north-south axis have access to less number and variety of retailers, indicating higher rates of food insecurity for students. 
+
+Overall, the county has fewer than 500 food retailers available within 1-mile buffers for any given institution or census tract, speaking to the lack of culturally acceptable and available food options for both local and non-local students.
 
 ### Number of retailers accepting SNAP/EBT or other voucher programs. {#dygraph-vouchers}
 
