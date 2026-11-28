@@ -57,6 +57,27 @@ main img {
   border-radius: 10px;
 }
 
+// Keep figures inside the content column
+main img,
+.quarto-figure img,
+.cell-output-display img {
+  max-width: 100%;
+  height: auto;
+}
+
+// Show a zoom cursor on lightbox images
+a.lightbox img {
+  cursor: zoom-in;
+}
+
+// Match figure captions across static plots and widgets
+figcaption,
+.figure-caption {
+  font-size: 0.9rem;
+  color: #2d3430;
+  text-align: center;
+}
+
 //Credit
 .bottom-message {
   font-size: 0.8rem;

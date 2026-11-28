@@ -36,13 +36,15 @@ This interactive dashboard displays results of the food access examination for t
 ```{r}
 #| code-fold: true
 #| code-summary: "Show code"
-#| label: heatmap-institutions-retail
+#| label: fig-heatmap-institutions-retail
 #| echo: false
 #| warning: false
 #| message: false
-#| column: screen-inset
-#| fig-height: 6.5
-#| fig-cap: "Figure 1: All food retailers available (by NAICS group) within 1-mile buffer of higher education institutions in Erie County"
+#| fig-width: 10
+#| fig-height: 5.5
+#| fig-dpi: 300
+#| fig-cap: "All food retailers available (by NAICS group) within 1-mile buffer of higher education institutions in Erie County"
+#| lightbox: true
 
 library(dplyr)
 library(tidyr)
@@ -103,28 +105,28 @@ ggplot(hm, aes(type, inst_label, fill = value)) +
   geom_text(
     aes(label = value,
         color = value > 0.6 * max(value)),
-    size = 4, show.legend = FALSE
+    size = 3.3, show.legend = FALSE
   ) +
   scale_color_manual(values = c(`TRUE` = "white", `FALSE` = "#222222")) +
   scale_fill_gradientn(
     colors = buf_cols,
-    trans  = "sqrt",                  # keeps small counts visible
+    trans  = "sqrt",                  
     limits = c(0, NA),
     name   = "Retailers\nwithin buffer"
   ) +
   scale_x_discrete(position = "top") +
   labs(
-    x = NULL, y = NULL,
-    caption = paste0("Counts within ", heat_radius,
-                     "-mile buffer. Institution totals in parentheses. ",
-                     "Color scale is square-root transformed.")
+    x = NULL, y = NULL                      
   ) +
-  theme_minimal(base_size = 13) +
+  theme_minimal(base_size = 11) +           
   theme(
     panel.grid      = element_blank(),
-    axis.text.x     = element_text(face = "bold", color = "#222222"),
-    axis.text.y     = element_text(color = "#222222"),
-    legend.position = "right"
+    panel.border    = element_rect(color = "#444444", fill = NA, linewidth = 0.6),
+    plot.margin     = margin(6, 10, 6, 6),
+    axis.text.x     = element_text(face = "bold", color = "#222222", size = 9),
+    axis.text.y     = element_text(color = "#222222", size = 9),
+    legend.position = "right",
+    legend.key.height = unit(0.9, "cm")
   )
 ```
 ***
@@ -133,11 +135,11 @@ Figure 1 shows the number of food retailers available in each NAICS group for al
 ```{r}
 #| code-fold: true
 #| code-summary: "Show code"
-#| label: institution-map
+#| label: fig-institution-map
 #| echo: false
 #| warning: false
 #| message: false
-#| fig-cap: "Figure 2: Retailer density within 0.5- and 1-mile buffers around higher education institutions in Erie County"
+#| fig-cap: "Retailer density within 0.5- and 1-mile buffers around higher education institutions in Erie County"
 
 library(leaflet)
 

@@ -22,7 +22,7 @@ format:
     theme:
       - cosmo
       - custom.scss
-
+    lightbox: true
     toc: true
     toc-title: "On this page"
     toc-location: right

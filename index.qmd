@@ -141,6 +141,6 @@ See [Next Steps](about.qmd#future-research-author-note) for further insights on 
 :::
 
 ***
-# Erie County's Higher Education Students at a Glance
+### Higher Education Students at a Glance
 
-This demographic breakdown provides a larger picture of who we are studying in this project and how food insecurity impacts different groups of people. In urban planning studies, understanding representation of communities is inherently tied to articulating broader food systems goals of equity and inclusion for those who might be further isolated in research/practice.
+This demographic breakdown for the 2025 - 26 school year provides a larger picture of who we are studying in this project and how food insecurity impacts different groups of people. In urban planning studies, understanding representation of communities is inherently tied to articulating broader food systems goals of equity and inclusion for those who might be further isolated in research/practice.
