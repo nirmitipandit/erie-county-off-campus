@@ -22,24 +22,34 @@ Thank you!
 
 ## Materials & methods
 
-\[\~ 200 words\]
+This project mainly parses through data from U.S. Census Bureau American Community Survey (ACS) 5-year estimates for information pertaining to businesses, transportation, and other data points utilized for spatial analysis. To see how each dashboard output was created, see the corresponding step-by-step code linked below.
 
-Narrative: Clear narrative description of the data sources and methods. Includes data from at least two sources that were integrated / merged in R.
+```{r}
+#| code-fold: true
+#| code-summary: "Step.1: Get census tracts within Erie County, NY (2024)"
+#| output: false
+#| message: false
+#| warning: false
 
-Code: The code associated with the project is well organized and easy to follow. Demonstrates mastery of R graphics and functions.
+#' Install once if you don't have these packages
+#' install.packages(c("tigris", "tidyverse", "sf"))
 
-Data: The underlying data are publicly accessible via the web and downloaded/accessed within the Rmd script. If you want to use your own data, you must make it available on a website (e.g. Figshare) so that others are able to re-run your code.
+#' #Define Erie County boundaries
 
-Load any required packages in a code chunk (you may need to install some packages):
-
-```{r, message=F, warning=F}
+library(tigris)
 library(tidyverse)
-library(leaflet)
-library(kableExtra)
-library(htmlwidgets)
-library(widgetframe)
-knitr::opts_chunk$set(widgetframe_widgets_dir = 'widgets' ) 
-knitr::opts_chunk$set(cache=TRUE)  # cache the results for quick compiling
+library(sf)
+options(tigris_use_cache = TRUE)
+
+#' CRS: NAD83/New York West (ftUS), ESPG: 2261
+
+erie_tracts <- tracts(state = "NY", county = "Erie", cb = TRUE, year = 2024) %>% st_transform(2261)
+erie_county <- counties(state = "NY", cb = TRUE, year = 2024) %>% filter(NAME == "Erie") %>% st_transform(2261)
+
+ggplot() + 
+  geom_sf(data = erie_tracts, fill = "white", color = "grey") +
+  geom_sf(data = erie_county, fill = NA, color = "black") +
+  theme_void()
 ```
 
 ## Data & Sources
@@ -58,7 +68,7 @@ Geography: Erie County, New York
 
 NAICS is the standard used by Federal statistical agencies in classifying business establishments for the purpose of collecting, analyzing, and publishing statistical data related to the U.S. business economy.
 
-The 2022 NAICS codes were used to identify data for the food-related businesses defined in this project. Businesses listed under the following NAICS codes were extracted for Erie County registration profile, inspection grades, and address information.
+The 2022 NAICS codes were used as references to identify data for the food-related businesses defined in this project. Businesses listed under the following NAICS codes were extracted for Erie County registration profile, inspection grades, and address information.
 
 
 *44-45 = Retail Trade*
@@ -99,25 +109,20 @@ Use: This sub sector helps inform the level and nature of the daily impact busin
 
 Geography: Census Tracts in Erie County, NY.
 
+### American Community Survey Data
+[**ACS 5-Year Data (2009 - 2024)**](https://www.census.gov/programs-surveys/acs/data.html)\
+*United States Census Bureau*
 
-```{r, message=FALSE, warning=FALSE}
-n=20
-data=data.frame(x=runif(n,-180,180),
-                y=runif(n,-60,60),
-                size = runif(n, 5, 20),
-                category = factor(
-                  sample(letters[1:5], n, replace = TRUE)
-                  ),
-                value = rnorm(n))
-```
+The American Community Survey (ACS) releases new data every year through a variety of data tables that you can access with different data tools. The link above details more information on how you can access these data sets through a unique API key request from the U.S. Census Bureau.
 
-```{r, results='asis'}
-data %>% 
-  slice(1:10) %>% #show only 1:n rows
-  kable(digits=2,align="c")%>% #make table and round to two digits
-  kable_styling(bootstrap_options = 
-                  c("striped", "hover", "condensed", "responsive")) #apply other formatting
-```
+The most recent ACS 5-year estimated data, released in 2024, was used to obtain and analyze various aspects of this project, including, but not limited to:
+
+* [Selected Social Characteristics](https://data.census.gov/cedsci/table?q=DP02)
+* [Selected Economic Characteristics](https://data.census.gov/cedsci/table?q=DP03)
+* [Selected Housing Characteristics](https://data.census.gov/cedsci/table?q=DP04)
+* [Demographic and Housing Estimates](https://data.census.gov/cedsci/table?q=DP05)
+
+Geography: Census Tracts in Erie County, NY
 
 ## More Information
 ::: {.callout-note collapse="true" icon=false}
@@ -137,12 +142,23 @@ spatial resolution](https://ris.utwente.nl/ws/portalfiles/portal/451794331/s1257
 1. [Not Mustard – Exploring McDonalds Reviews on Yelp with R](https://www.r-bloggers.com/2017/10/not-mustard-exploring-mcdonalds-reviews-on-yelp-with-r/)
 2. [Westchester Covid-19 Tracking](https://westchester-covid.mattherman.info/)
 3. [Exploring House Price Estimation And Imagining A Better Real Estate Website](https://www.r-bloggers.com/2015/10/exploring-house-price-estimation-and-imagining-a-better-real-estate-website/)
+4. [Analyzing US Census Data: Methods, Maps, and Models in R by Kyle E.Walker ](https://walker-data.com/census-r/spatial-analysis-with-us-census-data.html)
 :::
 
 ::: {.callout-note collapse="true" icon=false}
 ## Next Steps {#future-research-author-note}
 
-placeholder text to be added as I finalize more project details. Thank you for reading!
+The goal of this project is to create a preliminary public resource for residents of Erie County, NY, who can use this dashboard either to educate themselves and their community about food insecurity in students, or utilize the data to create their own niche analytical frameworks. 
+
+Some considerations for the future:\
+- incorporate easy to use, accessible features including in-built translations in multiple languages and legible site documentation\
+- real-time data for public use with customizable and downloadable features\
+- refining analytical data to be precise, incorporate nuances not understood by standard surveys like ACS 5-year  estimates\
+- resource page connecting people to organizations, ombudspersons, and/or food access literature\
+- improve legitimacy of this project through collaboration with credible public/private entities\
+- increase outreach to other levels of educational institutions for supplementary resources and data.\
+
+Thank you for reading!
 :::
 
 
