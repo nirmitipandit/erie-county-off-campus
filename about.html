@@ -81,7 +81,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-1e8e1f2f9ddbe9226039cd8bc6d3cf78.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-1b2c937d25a446023c4989fda82d3e88.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -109,8 +109,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     "search-label": "Search"
   }
 }</script>
-<script src="site_libs/kePrint-0.0.1/kePrint.js"></script>
-<link href="site_libs/lightable-0.0.1/lightable.css" rel="stylesheet">
 
 
 </head>
@@ -162,7 +160,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <ul>
   <li><a href="#higher-education-institutions-in-erie-county" id="toc-higher-education-institutions-in-erie-county" class="nav-link active" data-scroll-target="#higher-education-institutions-in-erie-county">Higher Education Institutions in Erie County</a></li>
   <li><a href="#materials-methods" id="toc-materials-methods" class="nav-link" data-scroll-target="#materials-methods">Materials &amp; methods</a></li>
-  <li><a href="#data-sources" id="toc-data-sources" class="nav-link" data-scroll-target="#data-sources">Data &amp; Sources</a></li>
+  <li><a href="#data-sources" id="toc-data-sources" class="nav-link" data-scroll-target="#data-sources">Data &amp; Sources</a>
+  <ul class="collapse">
+  <li><a href="#nysed-higher-education-institution-directory" id="toc-nysed-higher-education-institution-directory" class="nav-link" data-scroll-target="#nysed-higher-education-institution-directory">NYSED Higher Education Institution Directory</a></li>
+  <li><a href="#north-american-industry-classification-system-naics" id="toc-north-american-industry-classification-system-naics" class="nav-link" data-scroll-target="#north-american-industry-classification-system-naics">North American Industry Classification System (NAICS)</a></li>
+  <li><a href="#american-community-survey-data" id="toc-american-community-survey-data" class="nav-link" data-scroll-target="#american-community-survey-data">American Community Survey Data</a></li>
+  </ul></li>
   <li><a href="#more-information" id="toc-more-information" class="nav-link" data-scroll-target="#more-information">More Information</a></li>
   </ul>
 </nav>
@@ -296,133 +299,138 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="materials-methods" class="level2">
 <h2 class="anchored" data-anchor-id="materials-methods">Materials &amp; methods</h2>
-<p>[~ 200 words]</p>
-<p>Narrative: Clear narrative description of the data sources and methods. Includes data from at least two sources that were integrated / merged in R.</p>
-<p>Code: The code associated with the project is well organized and easy to follow. Demonstrates mastery of R graphics and functions.</p>
-<p>Data: The underlying data are publicly accessible via the web and downloaded/accessed within the Rmd script. If you want to use your own data, you must make it available on a website (e.g.&nbsp;Figshare) so that others are able to re-run your code.</p>
-<p>Load any required packages in a code chunk (you may need to install some packages):</p>
+<p>This project mainly parses through data from U.S. Census Bureau American Community Survey (ACS) 5-year estimates for information pertaining to businesses, transportation, and other data points utilized for spatial analysis. To see how each dashboard output was created, see the corresponding step-by-step code linked below.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(leaflet)</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(kableExtra)</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(htmlwidgets)</span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(widgetframe)</span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span>opts_chunk<span class="sc">$</span><span class="fu">set</span>(<span class="at">widgetframe_widgets_dir =</span> <span class="st">'widgets'</span> ) </span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span>opts_chunk<span class="sc">$</span><span class="fu">set</span>(<span class="at">cache=</span><span class="cn">TRUE</span>)  <span class="co"># cache the results for quick compiling</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<details class="code-fold">
+<summary>Step.1: Get census tracts within Erie County, NY (2024)</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">#' Install once if you don't have these packages</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co">#' install.packages(c("tigris", "tidyverse", "sf"))</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co">#' #Define Erie County boundaries</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tigris)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(sf)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="fu">options</span>(<span class="at">tigris_use_cache =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="co">#' CRS: NAD83/New York West (ftUS), ESPG: 2261</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>erie_tracts <span class="ot">&lt;-</span> <span class="fu">tracts</span>(<span class="at">state =</span> <span class="st">"NY"</span>, <span class="at">county =</span> <span class="st">"Erie"</span>, <span class="at">cb =</span> <span class="cn">TRUE</span>, <span class="at">year =</span> <span class="dv">2024</span>) <span class="sc">%&gt;%</span> <span class="fu">st_transform</span>(<span class="dv">2261</span>)</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>erie_county <span class="ot">&lt;-</span> <span class="fu">counties</span>(<span class="at">state =</span> <span class="st">"NY"</span>, <span class="at">cb =</span> <span class="cn">TRUE</span>, <span class="at">year =</span> <span class="dv">2024</span>) <span class="sc">%&gt;%</span> <span class="fu">filter</span>(NAME <span class="sc">==</span> <span class="st">"Erie"</span>) <span class="sc">%&gt;%</span> <span class="fu">st_transform</span>(<span class="dv">2261</span>)</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>() <span class="sc">+</span> </span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_sf</span>(<span class="at">data =</span> erie_tracts, <span class="at">fill =</span> <span class="st">"white"</span>, <span class="at">color =</span> <span class="st">"grey"</span>) <span class="sc">+</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_sf</span>(<span class="at">data =</span> erie_county, <span class="at">fill =</span> <span class="cn">NA</span>, <span class="at">color =</span> <span class="st">"black"</span>) <span class="sc">+</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_void</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 </div>
 </section>
 <section id="data-sources" class="level2">
 <h2 class="anchored" data-anchor-id="data-sources">Data &amp; Sources</h2>
-<p>NYSED Higher Education Institution Directory<br>
-<a href="https://data.nysed.gov/profile.php?county=14"><strong>NYSED Erie County profile</strong></a><br>
+<section id="nysed-higher-education-institution-directory" class="level3">
+<h3 class="anchored" data-anchor-id="nysed-higher-education-institution-directory">NYSED Higher Education Institution Directory</h3>
+<p><a href="https://data.nysed.gov/profile.php?county=14"><strong>NYSED Erie County profile</strong></a><br>
 <em>New York State Education Department</em></p>
 <p>The institution list is extracted from the higher education institutions section of NYSED’s Erie County profile. Institutions listed in the separate closed institutions section are excluded. The extraction is run separately in RStudio. This webpage displays the saved Markdown table; rendering the website does not refresh the institution list.</p>
 <p>Geography: Erie County, New York</p>
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>n<span class="ot">=</span><span class="dv">20</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>data<span class="ot">=</span><span class="fu">data.frame</span>(<span class="at">x=</span><span class="fu">runif</span>(n,<span class="sc">-</span><span class="dv">180</span>,<span class="dv">180</span>),</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>                <span class="at">y=</span><span class="fu">runif</span>(n,<span class="sc">-</span><span class="dv">60</span>,<span class="dv">60</span>),</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>                <span class="at">size =</span> <span class="fu">runif</span>(n, <span class="dv">5</span>, <span class="dv">20</span>),</span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>                <span class="at">category =</span> <span class="fu">factor</span>(</span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>                  <span class="fu">sample</span>(letters[<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>], n, <span class="at">replace =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>                  ),</span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>                <span class="at">value =</span> <span class="fu">rnorm</span>(n))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="north-american-industry-classification-system-naics" class="level3">
+<h3 class="anchored" data-anchor-id="north-american-industry-classification-system-naics">North American Industry Classification System (NAICS)</h3>
+<p><a href="https://www.census.gov/naics/?58967?yearbck=2022"><strong>2022 NAICS</strong></a><br>
+<em>United States Census Bureau</em></p>
+<p>NAICS is the standard used by Federal statistical agencies in classifying business establishments for the purpose of collecting, analyzing, and publishing statistical data related to the U.S. business economy.</p>
+<p>The 2022 NAICS codes were used as references to identify data for the food-related businesses defined in this project. Businesses listed under the following NAICS codes were extracted for Erie County registration profile, inspection grades, and address information.</p>
+<p><em>44-45 = Retail Trade</em></p>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>data <span class="sc">%&gt;%</span> </span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>) <span class="sc">%&gt;%</span> <span class="co">#show only 1:n rows</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">digits=</span><span class="dv">2</span>,<span class="at">align=</span><span class="st">"c"</span>)<span class="sc">%&gt;%</span> <span class="co">#make table and round to two digits</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable_styling</span>(<span class="at">bootstrap_options =</span> </span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>                  <span class="fu">c</span>(<span class="st">"striped"</span>, <span class="st">"hover"</span>, <span class="st">"condensed"</span>, <span class="st">"responsive"</span>)) <span class="co">#apply other formatting</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="table-responsive">
-<table class="table table-striped table-hover table-condensed caption-top">
-<thead>
-<tr class="header">
-<th style="text-align: center;" data-quarto-table-cell-role="th">x</th>
-<th style="text-align: center;" data-quarto-table-cell-role="th">y</th>
-<th style="text-align: center;" data-quarto-table-cell-role="th">size</th>
-<th style="text-align: center;" data-quarto-table-cell-role="th">category</th>
-<th style="text-align: center;" data-quarto-table-cell-role="th">value</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: center;">57.19</td>
-<td style="text-align: center;">-3.89</td>
-<td style="text-align: center;">18.66</td>
-<td style="text-align: center;">a</td>
-<td style="text-align: center;">1.27</td>
-</tr>
-<tr class="even">
-<td style="text-align: center;">64.59</td>
-<td style="text-align: center;">-5.00</td>
-<td style="text-align: center;">17.92</td>
-<td style="text-align: center;">c</td>
-<td style="text-align: center;">-0.69</td>
-</tr>
-<tr class="odd">
-<td style="text-align: center;">-101.91</td>
-<td style="text-align: center;">-27.86</td>
-<td style="text-align: center;">14.72</td>
-<td style="text-align: center;">e</td>
-<td style="text-align: center;">-0.54</td>
-</tr>
-<tr class="even">
-<td style="text-align: center;">155.53</td>
-<td style="text-align: center;">23.07</td>
-<td style="text-align: center;">16.53</td>
-<td style="text-align: center;">c</td>
-<td style="text-align: center;">0.80</td>
-</tr>
-<tr class="odd">
-<td style="text-align: center;">-107.79</td>
-<td style="text-align: center;">-38.55</td>
-<td style="text-align: center;">16.60</td>
-<td style="text-align: center;">b</td>
-<td style="text-align: center;">-2.12</td>
-</tr>
-<tr class="even">
-<td style="text-align: center;">157.98</td>
-<td style="text-align: center;">43.92</td>
-<td style="text-align: center;">6.60</td>
-<td style="text-align: center;">c</td>
-<td style="text-align: center;">-0.18</td>
-</tr>
-<tr class="odd">
-<td style="text-align: center;">41.27</td>
-<td style="text-align: center;">-38.20</td>
-<td style="text-align: center;">11.30</td>
-<td style="text-align: center;">b</td>
-<td style="text-align: center;">-1.65</td>
-</tr>
-<tr class="even">
-<td style="text-align: center;">-62.17</td>
-<td style="text-align: center;">-40.37</td>
-<td style="text-align: center;">14.98</td>
-<td style="text-align: center;">c</td>
-<td style="text-align: center;">1.18</td>
-</tr>
-<tr class="odd">
-<td style="text-align: center;">-112.94</td>
-<td style="text-align: center;">-42.52</td>
-<td style="text-align: center;">16.48</td>
-<td style="text-align: center;">b</td>
-<td style="text-align: center;">-1.43</td>
-</tr>
-<tr class="even">
-<td style="text-align: center;">80.44</td>
-<td style="text-align: center;">-23.20</td>
-<td style="text-align: center;">5.56</td>
-<td style="text-align: center;">e</td>
-<td style="text-align: center;">-0.67</td>
-</tr>
-</tbody>
-</table>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>445: Food and Beverage Retailers
 </div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Definition: This sub sector primarily include retail general or specialized lines of food and beverage products. They have a fixed point-of-sale locations with special equipment (e.g.: freezers, refrigerated display cases, refrigerators) for displaying food and beverage products, including vending machine operators.</p>
+<p>Use: Businesses registered under this code as considered to be the primary sub sector for evaluating an urban food environment, simply due to the vast range of establishments that can be defined in this category. For the purposes of this project, we assume that although necessary, these establishments provide a limited view of what we consider as sources of food access for students in higher educational institutions. Expanding the project scope to other types of retailers and businesses provides interesting points for further data exploration. Since this project website serves as a starter resource for public experimentation, we are going beyond traditional understanding of what a ‘food-related’ business looks like in higher education.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>455: General Merchandise Retailers
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Definition: This industry sub sector offers new general merchandise, including department stores, warehouse clubs, superstores, or super centers.</p>
+<p>Use: The data for this sub sector is used to outline the scale of food access for higher educational institutions, and can be used to examine the relationship between urban planning factors like transportation, affordability, mixed use development, etc. and the local food economy.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>456: Health and Personal Care Retailers
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Definition: This sub sector includes retail health and personal care merchandise.</p>
+<p>Use: Since establishments registered under this industry sub sector work in providing specialized products and services, including pharmacists, opticians, etc., information about businesses that have an indirect impact on food access for higher education institutions is used to measure the effectiveness of customer service.</p>
+</div>
+</div>
+</div>
+<p><em>72 = Accommodation and Food Services</em></p>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>722: Food Services and Drinking Places
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Definition: This industry sub sector prepare meals, snacks, and beverages to customer order for immediate on-premises and off-premises consumption.</p>
+<p>Use: This sub sector helps inform the level and nature of the daily impact businesses have in improving or reducing food access in areas surrounding higher education institutions.</p>
+</div>
+</div>
+</div>
+<p>Geography: Census Tracts in Erie County, NY.</p>
+</section>
+<section id="american-community-survey-data" class="level3">
+<h3 class="anchored" data-anchor-id="american-community-survey-data">American Community Survey Data</h3>
+<p><a href="https://www.census.gov/programs-surveys/acs/data.html"><strong>ACS 5-Year Data (2009 - 2024)</strong></a><br>
+<em>United States Census Bureau</em></p>
+<p>The American Community Survey (ACS) releases new data every year through a variety of data tables that you can access with different data tools. The link above details more information on how you can access these data sets through a unique API key request from the U.S. Census Bureau.</p>
+<p>The most recent ACS 5-year estimated data, released in 2024, was used to obtain and analyze various aspects of this project, including, but not limited to:</p>
+<ul>
+<li><a href="https://data.census.gov/cedsci/table?q=DP02">Selected Social Characteristics</a></li>
+<li><a href="https://data.census.gov/cedsci/table?q=DP03">Selected Economic Characteristics</a></li>
+<li><a href="https://data.census.gov/cedsci/table?q=DP04">Selected Housing Characteristics</a></li>
+<li><a href="https://data.census.gov/cedsci/table?q=DP05">Demographic and Housing Estimates</a></li>
+</ul>
+<p>Geography: Census Tracts in Erie County, NY</p>
+</section>
 </section>
 <section id="more-information" class="level2">
 <h2 class="anchored" data-anchor-id="more-information">More Information</h2>
 <div class="callout callout-style-default callout-note no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -431,7 +439,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <ol type="1">
 <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11025848/">Food deserts exposure, density of fast-food restaurants, and park access: Exploring the association of food and recreation environments with obesity and diabetes using global and local regression models</a></li>
@@ -444,7 +452,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <div class="callout callout-style-default callout-note no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -453,18 +461,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <ol type="1">
 <li><a href="https://www.r-bloggers.com/2017/10/not-mustard-exploring-mcdonalds-reviews-on-yelp-with-r/">Not Mustard – Exploring McDonalds Reviews on Yelp with R</a></li>
 <li><a href="https://westchester-covid.mattherman.info/">Westchester Covid-19 Tracking</a></li>
 <li><a href="https://www.r-bloggers.com/2015/10/exploring-house-price-estimation-and-imagining-a-better-real-estate-website/">Exploring House Price Estimation And Imagining A Better Real Estate Website</a></li>
+<li><a href="https://walker-data.com/census-r/spatial-analysis-with-us-census-data.html">Analyzing US Census Data: Methods, Maps, and Models in R by Kyle E.Walker</a></li>
 </ol>
 </div>
 </div>
 </div>
 <div class="callout callout-style-default callout-note no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -473,9 +482,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>placeholder text to be added as I finalize more project details. Thank you for reading!</p>
+<p>The goal of this project is to create a preliminary public resource for residents of Erie County, NY, who can use this dashboard either to educate themselves and their community about food insecurity in students, or utilize the data to create their own niche analytical frameworks.</p>
+<p>Some considerations for the future:<br>
+- incorporate easy to use, accessible features including in-built translations in multiple languages and legible site documentation<br>
+- real-time data for public use with customizable and downloadable features<br>
+- refining analytical data to be precise, incorporate nuances not understood by standard surveys like ACS 5-year estimates<br>
+- resource page connecting people to organizations, ombudspersons, and/or food access literature<br>
+- improve legitimacy of this project through collaboration with credible public/private entities<br>
+- increase outreach to other levels of educational institutions for supplementary resources and data.<br>
+</p>
+<p>Thank you for reading!</p>
 </div>
 </div>
 </div>
