@@ -37,7 +37,6 @@ This interactive dashboard displays results of the food access examination for t
 #| code-fold: true
 #| code-summary: "Show code"
 #| label: fig-heatmap-institutions-retail
-#| echo: false
 #| warning: false
 #| message: false
 #| fig-width: 10
@@ -136,7 +135,6 @@ Figure 1 shows the number of food retailers available in each NAICS group for al
 #| code-fold: true
 #| code-summary: "Show code"
 #| label: fig-institution-map
-#| echo: false
 #| warning: false
 #| message: false
 #| fig-cap: "Retailer density within 0.5- and 1-mile buffers around higher education institutions in Erie County"
@@ -163,11 +161,9 @@ Overall, the county has fewer than 500 food retailers available within 1-mile bu
 ### Number of retailers accepting SNAP/EBT or other voucher programs. {#dygraph-vouchers}
 
 ```{r}
-#| label: voucher-chart
 #| code-fold: true
 #| code-summary: "Show code"
 #| label: fig-bar-snap-type
-#| echo: false
 #| warning: false
 #| message: false
 #| fig-width: 10
@@ -236,7 +232,9 @@ ggplot(bar_df, aes(value, type, fill = value)) +
 ```
 
 ***
-This *placeholder* graph shows the affordability of retailers over time by displaying the number of retailers who accept SNAP/EBT or other food voucher programs. Adjust the slider to see in-depth information according to your preference.
+The graph above shows the number of retailers in Erie County, NY, who accept SNAP in the year 2026, sorted by the type of retailers for all places within the county bounds. The prevalence of convenience stores and other types of stores indicate that although there is some level of affordability, it does not equate to students getting easy access to fresh, healthy foods that they might look for in not-so prevalent stores (such as supermarkets, specialty stores, and farmers markets).
+
+This project weighs the cost of items against the availability of fresh, healthy foods to truly understand *affordability of food access* for students in higher education. The map below helps clarify this standard for understanding affordability.
 
 
 ### Average store operating hours throughout the week. {#plot-storehours}
