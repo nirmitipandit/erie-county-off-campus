@@ -22,11 +22,11 @@ Thank you!
 
 ## Materials & methods
 
-This project mainly parses through data from U.S. Census Bureau American Community Survey (ACS) 5-year estimates for information pertaining to businesses, transportation, and other data points utilized for spatial analysis. To see how each dashboard output was created, see the corresponding step-by-step code linked below.
+This project mainly parses through data from U.S. Census Bureau American Community Survey (ACS) 5-year estimates for information pertaining to businesses, transportation, and other data points utilized for spatial analysis. To see how each dashboard output was created, click "Show Code" next to the corresponding output.
 
 ```{r}
 #| code-fold: true
-#| code-summary: "Step.1: Get census tracts within Erie County, NY (2024)"
+#| code-summary: "Example: Get census tracts within Erie County, NY (2024)"
 #| output: false
 #| message: false
 #| warning: false
@@ -34,7 +34,7 @@ This project mainly parses through data from U.S. Census Bureau American Communi
 #' Install once if you don't have these packages
 #' install.packages(c("tigris", "tidyverse", "sf"))
 
-#' #Define Erie County boundaries
+#' Define Erie County boundaries
 
 library(tigris)
 library(tidyverse)

@@ -24,14 +24,14 @@ This interactive dashboard displays results of the food access examination for t
 
 ::: {.callout-note collapse="true" icon=false title="Quick Access to Results"}
 
-* [Type of retailers and their density around institutions](#map-density-distance)
-* [Number of retailers accepting SNAP/EBT or other voucher programs](#dygraph-vouchers)
-* [Average store operating hours throughout the week](#plot-storehours)
-* [Customer feedback & score of available retailers](#valuebox-feedback)
+* [Types of retailers and their density around institutions](#map-density)
+* [Number of retailers accepting SNAP/EBT](#graph-snap)
+* [Operating hours throughout the week](#plot-storehours)
+* [Food access scoreboard](#valuebox-feedback)
 
 :::
 
-### Type of retailers and their density around institutions. {#map-density-distance}
+### Types of retailers and their density around institutions. {#map-density}
 
 ```{r}
 #| code-fold: true
@@ -160,7 +160,7 @@ The buffer map in Figure 2 shows the density of food retailers available around 
 
 Overall, the county has fewer than 500 food retailers available within 1-mile buffers for any given institution or census tract, speaking to the lack of culturally acceptable and available food options for both local and non-local students.
 
-### Number of retailers accepting SNAP/EBT {#dygraph-vouchers}
+### Number of retailers accepting SNAP/EBT {#graph-snap}
 
 ```{r}
 #| code-fold: true
@@ -264,10 +264,30 @@ plot_ly(
 ***
 The graph above shows the number of retailers in Erie County, NY, who accept SNAP in the year 2026, sorted by the type of retailers for all places within the county bounds. The prevalence of convenience stores and other types of stores indicate that although there is some level of affordability, it does not equate to students getting easy access to fresh, healthy foods that they might look for in not-so prevalent stores (such as supermarkets, specialty stores, and farmers markets).
 
-This project weighs the cost of items against the availability of fresh, healthy foods to truly understand *affordability of food access* for students in higher education. The map below helps clarify this standard for understanding affordability.
+```{r}
+#| code-fold: true
+#| code-summary: "Show code"
+#| echo: true
+#| label: fig-snap-tract-map
+#| warning: false
+#| message: false
+#| fig-cap: "SNAP-accepting retailers by census tract in Erie County"
 
+library(leaflet)
 
-### Average store operating hours throughout the week. {#plot-storehours}
+map_path <- "data/processed/snap_tract_leaflet.rds"
+
+if (!file.exists(map_path)) {
+  stop(
+    "Map file not found. Run retailer_snap_graph.R first.",
+    call. = FALSE
+  )
+}
+
+readRDS(map_path)
+```
+
+### Operating hours throughout the week. {#plot-storehours}
 
 ```{r}
 #| label: store-hours-chart
@@ -289,7 +309,7 @@ ggplotly(p)
 ***
 This *placeholder* graph shows you the average operating hours of store throughout the week. Zoom in to see additional details and answer questions like "how many stores are open on a Sunday?" or "how many stores are operational near SUNY Buffalo State v.s. Canisius College?"
 
-### Customer feedback and food access score(s). {#valuebox-feedback}
+### Food access scoreboard. {#valuebox-feedback}
 
 ```{r}
 #| label: feedback-button
@@ -344,5 +364,4 @@ This *placeholder* scorecard consolidates the food access data examined in this 
 Click the button to view the placeholder result.
 
 ***
-**Hear what other people have to say!**
 

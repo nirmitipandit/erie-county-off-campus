@@ -144,3 +144,38 @@ See [Next Steps](about.qmd#future-research-author-note) for further insights on 
 ### Higher Education Students at a Glance
 
 This demographic breakdown for the 2025 - 26 school year provides a larger picture of who we are studying in this project and how food insecurity impacts different groups of people. In urban planning studies, understanding representation of communities is inherently tied to articulating broader food systems goals of equity and inclusion for those who might be further isolated in research/practice.
+
+::: {.callout-note collapse="true" icon=false title="See Overview"}
+
+```{r}
+#| label: setup
+#| include: false
+source(here::here("ec_students_overview.R"))
+```
+
+```{r}
+#| echo: false
+figs$status
+```
+
+:::: {.columns}
+::: {.column width="50%"}
+```{r}
+#| echo: false
+figs$rose_grad
+```
+:::
+::: {.column width="50%"}
+```{r}
+#| echo: false
+figs$rose_ug
+```
+:::
+::::
+
+```{r}
+#| echo: false
+#| fig-height: 6
+figs$gender_tree
+```
+:::
