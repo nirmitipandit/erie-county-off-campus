@@ -299,14 +299,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="materials-methods" class="level2">
 <h2 class="anchored" data-anchor-id="materials-methods">Materials &amp; methods</h2>
-<p>This project mainly parses through data from U.S. Census Bureau American Community Survey (ACS) 5-year estimates for information pertaining to businesses, transportation, and other data points utilized for spatial analysis. To see how each dashboard output was created, see the corresponding step-by-step code linked below.</p>
+<p>This project mainly parses through data from U.S. Census Bureau American Community Survey (ACS) 5-year estimates for information pertaining to businesses, transportation, and other data points utilized for spatial analysis. To see how each dashboard output was created, click “Show Code” next to the corresponding output.</p>
 <div class="cell">
 <details class="code-fold">
-<summary>Step.1: Get census tracts within Erie County, NY (2024)</summary>
+<summary>Example: Get census tracts within Erie County, NY (2024)</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">#' Install once if you don't have these packages</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co">#' install.packages(c("tigris", "tidyverse", "sf"))</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co">#' #Define Erie County boundaries</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co">#' Define Erie County boundaries</span></span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tigris)</span>
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
