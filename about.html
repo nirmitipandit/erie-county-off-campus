@@ -165,6 +165,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#nysed-higher-education-institution-directory" id="toc-nysed-higher-education-institution-directory" class="nav-link" data-scroll-target="#nysed-higher-education-institution-directory">NYSED Higher Education Institution Directory</a></li>
   <li><a href="#north-american-industry-classification-system-naics" id="toc-north-american-industry-classification-system-naics" class="nav-link" data-scroll-target="#north-american-industry-classification-system-naics">North American Industry Classification System (NAICS)</a></li>
   <li><a href="#american-community-survey-data" id="toc-american-community-survey-data" class="nav-link" data-scroll-target="#american-community-survey-data">American Community Survey Data</a></li>
+  <li><a href="#r-data-packages" id="toc-r-data-packages" class="nav-link" data-scroll-target="#r-data-packages">R data packages</a></li>
   </ul></li>
   <li><a href="#more-information" id="toc-more-information" class="nav-link" data-scroll-target="#more-information">More Information</a></li>
   </ul>
@@ -426,6 +427,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </ul>
 <p>Geography: Census Tracts in Erie County, NY</p>
 </section>
+<section id="r-data-packages" class="level3">
+<h3 class="anchored" data-anchor-id="r-data-packages">R data packages</h3>
+<p>This list includes some of the recurring R packages used to obtain public domain and/or open source data for creating dashboard outputs. It is a non-exhaustive list and will be updated frequently; does not include packages used to do analytic functions.</p>
+<ul>
+<li><a href="https://cran.r-project.org/web/packages/osmdata/vignettes/osmdata.html">osmdata</a> : import ‘Open Street Map’ data as ‘sf’ or ‘spatial objects’</li>
+<li><a href="https://cran.r-project.org/web/packages/tidycensus/index.html">tidycensus</a> : load US Census Boundary and attribute data as ‘tidyverse’ and ‘sf’-ready data frames</li>
+<li><a href="https://cran.r-project.org/web/packages/tigris/index.html">tigris</a> : load Census TIGER/Line shape files</li>
+</ul>
+</section>
 </section>
 <section id="more-information" class="level2">
 <h2 class="anchored" data-anchor-id="more-information">More Information</h2>
@@ -484,15 +494,24 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <div id="callout-8" class="callout-8-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>The goal of this project is to create a preliminary public resource for residents of Erie County, NY, who can use this dashboard either to educate themselves and their community about food insecurity in students, or utilize the data to create their own niche analytical frameworks.</p>
+<p>The goal of this project is to create a preliminary public resource for residents of Erie County, NY, who can use this dashboard either to educate themselves and their community about food insecurity in students, or utilize the data to create their own niche analytic frameworks.</p>
 <p>Some considerations for the future:<br>
-- incorporate easy to use, accessible features including in-built translations in multiple languages and legible site documentation<br>
-- real-time data for public use with customizable and downloadable features<br>
-- refining analytical data to be precise, incorporate nuances not understood by standard surveys like ACS 5-year estimates<br>
-- resource page connecting people to organizations, ombudspersons, and/or food access literature<br>
-- improve legitimacy of this project through collaboration with credible public/private entities<br>
-- increase outreach to other levels of educational institutions for supplementary resources and data.<br>
+- <strong>things I wanted to do for the first iteration but it failed wayy too many times (mostly because it was complicated for me to do): operating hours for retailers and public transportation, parsing yelp reviews for retailers identified, creating a custom index for a food access score</strong><br>
 </p>
+<ul>
+<li>incorporate easy to use, accessible features including in-built translations in multiple languages and legible site documentation<br>
+</li>
+<li>real-time data for public use with customization and downloadable features<br>
+</li>
+<li>refining analytic data to be precise, incorporate nuances not understood by standard surveys like ACS 5-year estimates<br>
+</li>
+<li>resource page connecting people to organizations, ombudspersons, and/or food access literature<br>
+</li>
+<li>improve legitimacy of this project through collaboration with credible public/private entities<br>
+</li>
+<li>increase outreach to other levels of educational institutions for supplementary resources and data.<br>
+</li>
+</ul>
 <p>Thank you for reading!</p>
 </div>
 </div>
