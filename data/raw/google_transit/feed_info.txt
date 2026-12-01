@@ -1,0 +1,2 @@
+feed_publisher_name,feed_publisher_url,feed_lang,feed_start_date,feed_end_date,feed_version,feed_contact_email,feed_contact_url
+NFTA,http://www.nfta.com/,en,20261103,20261205,26FALB,info@nfta.com,https://metro.nfta.com/contact-us

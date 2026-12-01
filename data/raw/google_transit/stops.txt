@@ -1,0 +1,29 @@
+stop_id,stop_code,stop_name,stop_desc,stop_lat,stop_lon,zone_id,wheelchair_boarding
+R351,43524,"Amherst Station",,42.939819,-78.838361,1,1
+R352,43514,"Allen-Medical Campus Sta.",,42.899622,-78.869702,1,1
+R353,43515,"Allen-Medical Campus Sta.",,42.899705,-78.869926,1,1
+R354,43516,"Summer-Best Station",,42.904829,-78.867941,1,1
+R355,43517,"Summer-Best Station",,42.904878,-78.868192,1,1
+R356,43518,"Utica Station",,42.911529,-78.865713,1,1
+R357,43519,"Utica Station",,42.911669,-78.865903,1,1
+R358,43520,"Delavan-Canisius College",,42.922350,-78.856723,1,1
+R359,43521,"Delavan-Canisius College",,42.922547,-78.857182,1,1
+R361,43523,"Humboldt Station",,42.927529,-78.851911,1,1
+R363,43525,"Amherst Station",,42.939828,-78.838630,1,1
+R364,43526,"LaSalle Station",,42.947259,-78.830050,1,1
+R365,43527,"LaSalle Station",,42.947528,-78.830232,1,1
+R366,43528,"University Station",,42.954389,-78.820153,1,1
+R367,43529,"University Station",,42.954409,-78.820253,1,1
+R371,43522,"Humboldt Station",,42.927499,-78.851533,1,1
+R411,43511,"Fountain Plaza Station",,42.889300,-78.873260,1,1
+R454,43503,"Canalside Station",,42.877580,-78.877111,1,1
+R464,43502,"Canalside Station",,42.878100,-78.876770,1,1
+R466,43504,"Seneca Station - Merchants Insurance",,42.881515,-78.875651,1,1
+R467,43505,"Seneca Station - Merchants Insurance",,42.880978,-78.875808,1,1
+R468,43506,"Church St Station",,42.884088,-78.874811,1,1
+R469,43507,"Church St Station",,42.883512,-78.875178,1,1
+R470,43508,"Lafayette Station",,42.886409,-78.874051,1,1
+R471,43509,"Lafayette Station",,42.886239,-78.874272,1,1
+R472,43510,"Fountain Plaza Station",,42.889308,-78.873062,1,1
+R10354,43532,"DL&W Station",,42.874146,-78.876970,1,1
+R11829,59115,"DL&W Station",,42.874009,-78.877079,1,1

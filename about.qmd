@@ -124,6 +124,14 @@ The most recent ACS 5-year estimated data, released in 2024, was used to obtain 
 
 Geography: Census Tracts in Erie County, NY
 
+### R data packages
+
+This list includes some of the recurring R packages used to obtain public domain and/or open source data for creating dashboard outputs. It is a non-exhaustive list and will be updated frequently; does not include packages used to do analytic functions.
+
+* [osmdata](https://cran.r-project.org/web/packages/osmdata/vignettes/osmdata.html) : import 'Open Street Map' data as 'sf' or 'spatial objects'
+* [tidycensus](https://cran.r-project.org/web/packages/tidycensus/index.html) : load US Census Boundary and attribute data as 'tidyverse' and 'sf'-ready data frames
+* [tigris](https://cran.r-project.org/web/packages/tigris/index.html) : load Census TIGER/Line shape files
+
 ## More Information
 ::: {.callout-note collapse="true" icon=false}
 ## Readings
@@ -148,12 +156,14 @@ spatial resolution](https://ris.utwente.nl/ws/portalfiles/portal/451794331/s1257
 ::: {.callout-note collapse="true" icon=false}
 ## Next Steps {#future-research-author-note}
 
-The goal of this project is to create a preliminary public resource for residents of Erie County, NY, who can use this dashboard either to educate themselves and their community about food insecurity in students, or utilize the data to create their own niche analytical frameworks. 
+The goal of this project is to create a preliminary public resource for residents of Erie County, NY, who can use this dashboard either to educate themselves and their community about food insecurity in students, or utilize the data to create their own niche analytic frameworks. 
 
 Some considerations for the future:\
+- **things I wanted to do for the first iteration but it failed wayy too many times (mostly because it was complicated for me to do): operating hours for retailers and public transportation, parsing yelp reviews for retailers identified, creating a custom index for a food access score**\
+
 - incorporate easy to use, accessible features including in-built translations in multiple languages and legible site documentation\
-- real-time data for public use with customizable and downloadable features\
-- refining analytical data to be precise, incorporate nuances not understood by standard surveys like ACS 5-year  estimates\
+- real-time data for public use with customization and downloadable features\
+- refining analytic data to be precise, incorporate nuances not understood by standard surveys like ACS 5-year  estimates\
 - resource page connecting people to organizations, ombudspersons, and/or food access literature\
 - improve legitimacy of this project through collaboration with credible public/private entities\
 - increase outreach to other levels of educational institutions for supplementary resources and data.\
