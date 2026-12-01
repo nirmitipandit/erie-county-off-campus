@@ -408,11 +408,7 @@ if (!file.exists(map_path)) {
 readRDS(map_path)
 ```
 
-The final map for this dashboard shows where these public transit routes and stops are located throughout Erie County, providing a bird-eye view on overall transportation access for students. Some institutions offer incentives and ticket credits to subsidize daily travel costs for students, which vastly impacts their experience of the food environment. The widget below shows the various rates and programs operated by Niagara Frontier Transportation Authority (NFTA), who serves as the primary transportation operator for Erie and Niagara counties.
-
-```{=html}
-<iframe width="780" height="500" src="https://metro.nfta.com/"></iframe>
-```
+The final map for this dashboard shows where these public transit routes and stops are located throughout Erie County, providing a bird-eye view on overall transportation access for students. Some institutions offer incentives and ticket credits to subsidize daily travel costs for students, which vastly impacts their experience of the food environment. [Niagara Frontier Transportation Authority (NFTA)](https://metro.nfta.com/), who serves as the primary transportation operator for Erie and Niagara counties, currently operates programs for reduced fares for older adults and custom Buffalo Public Schools passes for students, which can be used as future models to improve access for students in higher education through a transit-oriented food environment.
 
 ***
 ***
