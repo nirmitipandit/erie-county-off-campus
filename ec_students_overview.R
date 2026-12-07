@@ -1,4 +1,4 @@
-#' Erie County Higher Education Students at a Glance
+#' To do: Provide an overview of Erie County students in higher education
 #'
 #'Install once if you don't have these packages
 #' install.packages(c("tidyverse", "echarts4r", "scales", "here"))

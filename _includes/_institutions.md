@@ -16,7 +16,7 @@
 
 Source: [NYSED Erie County profile](https://data.nysed.gov/profile.php?county=14).
 
-NYSED list retrieved: 2026-11-07 (UTC).
+NYSED list retrieved: 2026-12-07 (UTC).
 
 Institutions listed in NYSED's separate closed institutions section are excluded.
 

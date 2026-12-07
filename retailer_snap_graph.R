@@ -1,13 +1,15 @@
-
-#' SNAP-accepting retailers in Erie County
-
-#' Load packages and create root
+#' To do: Visualize SNAP-accepting retailers in Erie County
+#'
 #' Install packages once if you don't have them
-#'  install.packages(c("dplyr", "tidyr", "readr", "ggplot2", "here", "sf", "tigris", "leaflet", "htmltools", "htmlwidgets"))
+#'  install.packages(c("dplyr", "tidyr", "readr", "lubridate", "dygraphs", "ggplot2", "here", "sf", "tigris", "leaflet", "htmltools", "htmlwidgets"))
+#'
+#'  1. Package and project root
 
 library(dplyr)
 library(tidyr)
 library(readr)
+library(lubridate)
+library(dygraphs)
 library(ggplot2)
 library(here)
 library(sf)
@@ -28,6 +30,7 @@ ft_per_mi     <- 5280
 sqft_per_sqmi <- ft_per_mi^2
 
 snap_csv      <- here("data", "raw", "ERIE_SNAP_Retailer_Location_data.csv")
+snap_hist     <- here("data", "raw", "ERIE_SNAP_Retailer_Historic_2020_2025.csv")
 inst_path     <- here("data", "processed",
                       "eriecounty_institutions_geocoded.csv")
 processed_dir <- here("data", "processed")
@@ -35,7 +38,12 @@ out_dir       <- here("output")
 out_path      <- here("data", "processed", "snap_tract_leaflet.rds")
 source_note   <- "USDA SNAP Retailer Locator"
 
-# Bins for retailers per tract: 0, then upper bounds, then open-ended top bin
+#' Time series settings
+years_back  <- 5
+keep_types <- c("Convenience Store", "Other", "Grocery Store", "Supermarket",
+                "Super Store", "Specialty Store", "Farmers & Markets")
+
+#' Bins for retailers per tract: 0, then upper bounds, then open-ended top bin
 bin_breaks <- c(2, 5, 10)
 buf_cols   <- c("#fff7b2", "#fdd977", "#f7a35c", "#e8636b", "#a8326e")
 
@@ -44,8 +52,12 @@ place_label <- paste0(county_name, " County, ", state_abbr)
 dir.create(processed_dir, recursive = TRUE, showWarnings = FALSE)
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 
+for (f in c(snap_csv, snap_hist)) {
+  if (!file.exists(f)) stop("Input file not found: ", f, call. = FALSE)
+}
 
-if (!file.exists(snap_csv)) stop("Input file not found: ", snap_csv)
+
+#' Load current SNAP retailers
 
 snap_raw <- read_csv(snap_csv, col_types = cols(.default = "c"))
 
@@ -76,32 +88,106 @@ by_city <- snap |>
   count(City, sort = TRUE)
 print(head(by_city, 10))
 
-
-#' Snap accepting retailers graph
-
-p <- ggplot(by_type, aes(x = reorder(Store_Type, n), y = n)) +
-  geom_col(fill = "#2c7fb8") +
-  geom_text(aes(label = paste0(n, " (", pct, "%)")), hjust = -0.1, size = 3.5) +
-  coord_flip() +
-  scale_y_continuous(expand = expansion(mult = c(0, 0.2))) +
-  labs(
-    title    = paste("SNAP-accepting retailers by type,", place_label),
-    subtitle = paste("Total:", nrow(snap), "retailers"),
-    x        = NULL,
-    y        = "Number of retailers",
-    caption  = paste("Source:", source_note)
-  ) +
-  theme_minimal(base_size = 13)
-
-print(p)
-
-#' Save output
-ggsave(file.path(out_dir, "snap_by_type.png"), p, width = 8, height = 5, dpi = 300)
 write_csv(by_type, file.path(out_dir, "snap_by_type.csv"))
 write_csv(by_city, file.path(out_dir, "snap_by_city.csv"))
 
+
+#' SNAP-accepting retailers graph (dygraph, five-year history)
+
+to_date <- function(x) {
+  if (inherits(x, c("Date", "POSIXt"))) return(as.Date(x))
+  if (is.numeric(x)) return(as.Date(x, origin = "1899-12-30"))
+  as.Date(suppressWarnings(
+    parse_date_time(x, orders = c("mdy", "mdY", "Ymd"), quiet = TRUE)))
+}
+
+hist_raw <- read_csv(snap_hist, col_types = cols(.default = "c"))
+names(hist_raw) <- gsub("[^a-z0-9]+", "_", tolower(trimws(names(hist_raw))))
+
+need <- c("store_type", "authorization_date", "end_date", "county")
+if (length(setdiff(need, names(hist_raw))) > 0) {
+  stop("Historic file missing: ", paste(setdiff(need, names(hist_raw)), collapse = ", "))
+}
+
+hist <- hist_raw |>
+  filter(toupper(county) == toupper(county_name))
+if ("record_id" %in% names(hist)) {
+  hist <- distinct(hist, record_id, .keep_all = TRUE)
+}
+hist <- hist |>
+  mutate(start_date = to_date(authorization_date),
+         end_date   = to_date(end_date)) |>
+  filter(!is.na(start_date)) |>
+  mutate(type_grp = case_when(
+    grepl("convenience",  store_type, ignore.case = TRUE) ~ "Convenience Store",
+    grepl("combination",  store_type, ignore.case = TRUE) ~ "Other",
+    grepl("super ?store", store_type, ignore.case = TRUE) ~ "Super Store",
+    grepl("supermarket",  store_type, ignore.case = TRUE) ~ "Supermarket",
+    grepl("grocery",      store_type, ignore.case = TRUE) ~ "Grocery Store",
+    grepl("specialty",    store_type, ignore.case = TRUE) ~ "Specialty Store",
+    grepl("farmer",       store_type, ignore.case = TRUE) ~ "Farmers & Markets",
+    TRUE ~ "Other"
+  ))
+
+# Keep only the requested categories that exist in the data
+present_types <- keep_types[keep_types %in% hist$type_grp]
+
+# Window ends at the latest date in the data and runs back `years_back` years
+window_end   <- floor_date(max(c(hist$start_date, hist$end_date), na.rm = TRUE), "month")
+window_start <- window_end %m-% years(years_back)
+month_ends   <- ceiling_date(seq(window_start, window_end, by = "month"), "month") - 1
+
+active_on    <- function(d, df) sum(df$start_date <= d & (is.na(df$end_date) | df$end_date > d))
+count_series <- function(df) vapply(month_ends, active_on, numeric(1), df = df)
+
+ts_mat <- sapply(present_types, function(g) count_series(filter(hist, type_grp == g)))
+ts_xts <- xts::xts(ts_mat, order.by = month_ends)
+
+write_csv(bind_cols(tibble(month_end = month_ends), as_tibble(ts_mat)),
+          file.path(out_dir, "snap_retailers_5yr.csv"))
+
+access_cols <- c("#a8326e",
+                 "#86733f",
+                 "#c15259",
+                 "#7a7755",
+                 "#a16a3c")
+
+n_ser       <- length(present_types)
+series_cols <- rep_len(access_cols, n_ser)
+series_pat  <- rep_len(c("solid", "dashed", "dotted", "dotdash"), n_ser)
+series_shp  <- rep_len(c("circle", "square", "triangle", "diamond",
+                         "pentagon", "hexagon", "star"), n_ser)
+
+legend_css <- tempfile(fileext = ".css")
+writeLines(
+  ".dygraph-legend { left: auto !important; right: 8px !important;
+     top: 45px !important; background: rgba(255,255,255,.95) !important;
+     border-radius: 6px; padding: 6px 8px; font-size: 12px; }",
+  legend_css)
+
+snap_dy <- dygraph(ts_xts, ylab = "Active retailers") |>
+  dyOptions(drawPoints = TRUE, pointSize = 3, strokeWidth = 2.5,
+            useDataTimezone = TRUE, rightGap = 190,
+            gridLineColor = "#e5e5e5", axisLineColor = "#555555") |>
+  dyHighlight(highlightCircleSize = 6, highlightSeriesBackgroundAlpha = 0.25,
+              hideOnMouseOut = TRUE) |>
+  dyLegend(show = "always", labelsSeparateLines = TRUE, width = 190) |>
+  dyCSS(legend_css) |>
+  dyRangeSelector(height = 25)
+
+for (i in seq_len(n_ser)) {
+  snap_dy <- dySeries(snap_dy, present_types[i],
+                      color = series_cols[i], strokePattern = series_pat[i],
+                      pointShape = series_shp[i], strokeWidth = 2.5)
+}
+
+print(snap_dy)
+
+htmlwidgets::saveWidget(snap_dy, file.path(out_dir, "snap_retailers_5yr.html"),
+                        selfcontained = TRUE)
+
 #' Save plot object for Quarto
-saveRDS(p, file.path(processed_dir, "snap_by_type_plot.rds"))
+saveRDS(snap_dy, file.path(processed_dir, "snap_by_type_plot.rds"))
 
 
 #' Retailer points
@@ -366,8 +452,8 @@ m <- leaflet(options = leafletOptions(zoomControl = TRUE)) |>
     popup = ~popup_html,
     popupOptions = popupOptions(maxWidth = 340, maxHeight = 360)
   ) |>
-  addLegend("bottomright", colors = buf_cols, labels = lv,
-            title = "SNAP retailers<br>per tract", opacity = 0.9) |>
+  leaflet::addLegend("bottomright", colors = buf_cols, labels = lv,
+                     title = "SNAP retailers<br>per tract", opacity = 0.9) |>
   addLayersControl(
     overlayGroups = c(tract_grp, county_grp, pts_grp, inst_grp),
     position      = "topright",
@@ -378,7 +464,7 @@ m <- leaflet(options = leafletOptions(zoomControl = TRUE)) |>
     html = paste0("<div class='src-note'>Source: ", source_note, "</div>"),
     position = "bottomleft"
   ) |>
-  prependContent(css)
+  htmlwidgets::prependContent(css)
 
 bb <- st_bbox(county_ll)
 m <- fitBounds(m, bb[["xmin"]], bb[["ymin"]], bb[["xmax"]], bb[["ymax"]])

@@ -7,9 +7,15 @@ This interactive dashboard contains information about food access for higher edu
 ::: {.callout-note collapse="true" icon=false title="Note on AI use"}
 Although this project does not include components of AI data outputs, some code chunks were created with the "help" of Perplexity AI. 
 
-Even though I personally do not encourage using AI in your daily tasks and refrain from using it in my daily life, I used Perplexity AI as a learning tool and as a testing ground to experiment with some of the ideas I have for this project as a complete beginner.
+Even though I personally do not encourage using AI in your daily tasks and refrain from using it in my daily life, I used Perplexity AI as a learning tool and as a testing ground to experiment with some of the ideas I have for this project as a complete beginner (who also happens to struggle with numbers in general).
 
-Any output was checked against existing public resources like [R-Bloggers](https://www.r-bloggers.com/), [Stack Overflow](https://stackoverflow.com/), [Posit Community](https://forum.posit.co/), [rOpenSci](https://ropensci.org/), and [RProject subreddit](https://www.reddit.com/r/RProject/). For visual display references, I used [Quarto's official guide](https://quarto.org/docs/guide/).
+For instance, in my initial idea for the dashboard, I wanted to create a running comment dashboard of yelp reviews inspired by the [Not Mustard](https://www.r-bloggers.com/2017/10/not-mustard-exploring-mcdonalds-reviews-on-yelp-with-r/) project, but wasn't fully sure how to best incorporate it in this project. Since the inspiration project itself is outdated, a lot of the workflow was disrupted and I was trying to problem solve it using Perplexity and other publicly available resources listed below. Sadly, with how Yelp data works and discrepancies in retail locations, I wasn't able to fully realize this idea. Other instances include cleaning up the presentation of my script to make it legible for a wider audience.
+
+Any output was
+* based on semester-long lectures and exercises from [GEO-511 Spatial Data Science course](https://adamwilsonlabedu.github.io/geodatascience/) and [DataCamp tutorials for R](https://www.datacamp.com), and
+* referenced in existing public resources like [R-Bloggers](https://www.r-bloggers.com/), [Stack Overflow](https://stackoverflow.com/), [Posit Community](https://forum.posit.co/), [rOpenSci](https://ropensci.org/), and [RProject subreddit](https://www.reddit.com/r/RProject/). 
+
+For visual display references, I used [Quarto's official guide](https://quarto.org/docs/guide/).
 
 If you like any aspect of this project, I would highly recommend triple checking my data and resources before incorporating them into your own project. 
 
@@ -51,6 +57,9 @@ ggplot() +
   geom_sf(data = erie_county, fill = NA, color = "black") +
   theme_void()
 ```
+
+
+***
 
 ## Data & Sources
 
@@ -124,6 +133,42 @@ The most recent ACS 5-year estimated data, released in 2024, was used to obtain 
 
 Geography: Census Tracts in Erie County, NY
 
+### USDA SNAP Retailer Location Data
+[**SNAP Retailer Locator map**](https://experience.arcgis.com/experience/6728a9c2806340239326d9e6670083c3)\
+[**SNAP Retailer Historical Data**](https://www.fna.usda.gov/sites/default/files/resource-files/snap-retailer-locator-data2005-2025.zip)\
+*USDA Food and Nutrition Administration*
+
+The Supplemental Nutrition Assistance Program (SNAP) is a program operated by the U.S.Department of Agriculture which provides food benefits to low-income families to supplement their grocery budget so they can afford the nutritious food essential to health and well-being.
+
+In this project, SNAP helps us understand the relationship between affordability and level of access to fresh, healthy food as being an important indicator of a thriving food environment. The historical data of SNAP retailers in Erie County shows the impact of federal policies on affordability over a period of 5 years, whereas the points location data shows the distribution of retailers, highlighting spatial inequities throughout the county.
+
+::: {.callout-tip collapse="true" appearance="minimal" title="Is SNAP the only available program out there?"}
+
+**No.**
+
+Although SNAP is the primary form of how residents across the nation get healthy, nutritious food at a subsidized price, it is not the only form of assistance for [Erie County residents](https://www3.erie.gov/snap/benefits).\
+
+* [Farmers' Market Nutrition Program](https://www.health.ny.gov/prevention/nutrition/fmnp/)\
+* [SNAP for Women, Infants, and Children (WIC)](https://www.health.ny.gov/prevention/nutrition/wic/)\
+* [Hunger Prevention and Nutrition Assistance Program (HPNAP)](https://www.health.ny.gov/prevention/nutrition/hpnap/)\
+* [Double Up Food Bucks NY](https://doubleupnys.com/)\
+* [Feed More NY](https://www.feedmorewny.org/programs-services/find-food/)\
+
+Additionally, students across Erie County higher education institutions have in-house food assistance provided through pantries, food markets, campus dining, etc.
+::: 
+
+Geography: Census Tracts in Erie County, NY
+
+### NFTA Metro Bus & Rail Public Transit Data
+[**Developer Tools**](https://metro.nfta.com/about/developer-tools)\
+*Niagara Frontier Transportation Authority*
+
+As Western New York's primary source for public transportation, NFTA provides information on bus and rail routes and stops that go through Erie and Niagara counties respectively. GIS files for the same were parsed to visualize transportation access for higher education institutions at census tract level.
+
+Geography: Erie & Niagara County, New York
+
+***
+
 ### R data packages
 
 This list includes some of the recurring R packages used to obtain public domain and/or open source data for creating dashboard outputs. It is a non-exhaustive list and will be updated frequently; does not include packages used to do analytic functions.
@@ -142,6 +187,7 @@ This list includes some of the recurring R packages used to obtain public domain
 4. [A method for estimating physical and economic food access at high
 spatial resolution](https://ris.utwente.nl/ws/portalfiles/portal/451794331/s12571-023-01404-1.pdf)
 5. [Food Insecurity in Higher Education: A Contemporary Review of Impacts and Explorations of Solutions](https://www.mdpi.com/1660-4601/20/10/5884)
+6. [Feeding New York State](https://feedingnys.org/)
 :::
 
 ::: {.callout-note collapse="true" icon=false}

@@ -16,7 +16,7 @@
 
 Institution list: [NYSED Erie County profile](https://data.nysed.gov/profile.php?county=14).
 
-NYSED list retrieved and table generated: 2026-11-07 (UTC).
+NYSED list retrieved and table generated: 2026-12-07 (UTC).
 
 Addresses are supplemental records maintained in extract_institutions.r. Source links identify the associated official websites. These websites are not automatically scraped for updated addresses during this workflow.
 

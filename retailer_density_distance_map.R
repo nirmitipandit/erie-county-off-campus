@@ -1,12 +1,16 @@
-# ----------------------------------------------------------
-# 1. Packages, settings, project root
-# ----------------------------------------------------------
+#' To do: Visualize all food retailers in Erie County
+#'
+#'Install once if you don't have these packages
+#' install.packages(c("dplyr", "here", "sf", "tigris", "leaflet", "htmlwidgets", htmltools"))
+#'
+#' 1. Package and project root
 
 library(dplyr)
 library(here)
 library(sf)
 library(tigris)
 library(leaflet)
+library(htmlwidgets)
 library(htmltools)
 
 here::i_am("retailer_density_distance_map.R")
@@ -34,10 +38,7 @@ crs_proj      <- 2261          # NAD83 / New York West (ftUS)
 ft_per_mi     <- 5280
 sqft_per_sqmi <- ft_per_mi^2
 
-
-# ----------------------------------------------------------
-# 2. Institutions (valid coordinates only)
-# ----------------------------------------------------------
+#' 2. Institutions (valid coordinates only)
 
 inst <- read.csv(inst_path, stringsAsFactors = FALSE,
                  fileEncoding = "UTF-8") |>
@@ -55,10 +56,7 @@ inst_sf <- st_as_sf(inst, coords = c("longitude", "latitude"),
                     crs = 4326, remove = FALSE) |>
   st_transform(crs_proj)
 
-
-# ----------------------------------------------------------
-# 3. Erie County tracts and county boundary
-# ----------------------------------------------------------
+#' 3. Erie County tracts and county boundary
 
 erie_tracts <- tracts(state = "NY", county = "Erie",
                       cb = TRUE, year = 2024) |>
@@ -72,10 +70,7 @@ erie_county <- counties(state = "NY", cb = TRUE, year = 2024) |>
 
 tracts <- erie_tracts
 
-
-# ----------------------------------------------------------
-# 4. Retailer points tagged with NAICS group
-# ----------------------------------------------------------
+#' 4. Retailer points tagged with NAICS group
 
 get_osm_retail <- function(bbox) {
   library(osmdata)
@@ -137,10 +132,7 @@ if (file.exists(retail_csv)) {
 retail <- retail |> st_transform(crs_proj)
 retail <- retail[lengths(st_intersects(retail, st_union(erie_county))) > 0, ]
 
-
-# ----------------------------------------------------------
-# 5. Tract-level retailer density
-# ----------------------------------------------------------
+#' 5. Tract-level retailer density
 
 tract_counts <- st_join(retail, tracts["GEOID"]) |>
   st_drop_geometry() |>
@@ -151,10 +143,7 @@ tracts <- tracts |>
   mutate(n_retail = coalesce(n_retail, 0L),
          density  = n_retail / tract_sqmi)
 
-
-# ----------------------------------------------------------
-# 6. Buffers around institutions and counts inside them
-# ----------------------------------------------------------
+#' 6. Buffers around institutions and counts inside them
 
 make_buffers <- function(miles) {
   b <- st_buffer(inst_sf, dist = miles * ft_per_mi)
@@ -178,8 +167,8 @@ make_buffers <- function(miles) {
 buffers <- lapply(buffer_miles, make_buffers)
 names(buffers) <- paste(buffer_miles, "mile")
 
-# Popup for institution markers. Holds both radii; CSS shows only the
-# one matching the selected buffer layer.
+#' Popup for institution markers. Holds both radii; CSS shows only the
+#' one matching the selected buffer layer.
 inst_popup <- function(b_list) {
   vapply(seq_len(nrow(b_list[[1]])), function(i) {
     blocks <- vapply(names(b_list), function(nm) {
@@ -262,9 +251,8 @@ plot(st_geometry(retail), add = TRUE, pch = 16, cex = 0.2, col = "#d95f02")
 plot(st_geometry(buffers[[2]]), add = TRUE, border = "blue")
 plot(st_geometry(inst_sf), add = TRUE, pch = 3, col = "red")
 
-# ----------------------------------------------------------
-# 7. Build the leaflet map
-# ----------------------------------------------------------
+
+#' 7. Build the leaflet map
 
 pal_tr     <- colorNumeric("Blues", domain = tracts$density)
 pal_tr_rev <- colorNumeric("Blues", domain = tracts$density, reverse = TRUE)
@@ -400,9 +388,7 @@ bb <- st_bbox(st_buffer(inst_sf, max(buffer_miles) * ft_per_mi)) |>
 m <- fitBounds(m, bb[["xmin"]], bb[["ymin"]], bb[["xmax"]], bb[["ymax"]])
 
 
-# ----------------------------------------------------------
-# 8. Save
-# ----------------------------------------------------------
+#' 8. Save
 
 saveRDS(m, out_path)
 

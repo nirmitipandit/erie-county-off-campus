@@ -1,25 +1,18 @@
-
-# ----------------------------------------------------------
-# 1. Packages
-# ----------------------------------------------------------
-
-# Run once in the RStudio Console:
-# install.packages(c(
-#   "rvest", "here", "dplyr", "tibble"
-# ))
+#' To do: Extract list of Erie County institutions from NYSED
+#'
+#'Install once if you don't have these packages
+#' install.packages(c("here", "dplyr","tibble"))
+#'
+#' 1. Package and project root
 
 library(rvest)
 library(here)
 library(dplyr)
 library(tibble)
 
-# Identify the project root using this script's location.
 here::i_am("extract_institutions.r")
 
-
-# ----------------------------------------------------------
-# 2. Helper functions
-# ----------------------------------------------------------
+#' 2. Helper functions
 
 escape_cell <- function(x) {
   x <- as.character(x)
@@ -96,10 +89,7 @@ make_markdown_table <- function(headers, columns) {
   )
 }
 
-
-# ----------------------------------------------------------
-# 3. Download the NYSED institution list
-# ----------------------------------------------------------
+#' 3. Download the NYSED institution list
 
 source_url <- "https://data.nysed.gov/profile.php?county=14"
 
@@ -111,10 +101,7 @@ page_text <- page |>
   html_element("body") |>
   html_text2()
 
-
-# ----------------------------------------------------------
-# 4. Extract institutions before the closed section
-# ----------------------------------------------------------
+#' 4. Extract institutions before the closed section
 
 lines <- strsplit(
   page_text,
@@ -205,13 +192,10 @@ results <- tibble(
 ) |>
   arrange(tolower(institution))
 
-
-# ----------------------------------------------------------
-# 5. Supplemental addresses and source websites
-#
-# These values are maintained in this script.
-# The source websites are not scraped for addresses.
-# ----------------------------------------------------------
+#' 5. Supplemental addresses and source websites
+#'
+#' These values are maintained in this script.
+#' The source websites are not scraped for addresses.
 
 supplemental_addresses <- tribble(
   ~institution,
@@ -276,10 +260,7 @@ author_verified_institutions <- c(
   "SUNY BUFFALO"
 )
 
-
-# ----------------------------------------------------------
-# 6. Validate supplemental records
-# ----------------------------------------------------------
+#' 6. Validate supplemental records
 
 if (anyDuplicated(supplemental_addresses$institution)) {
   stop(
@@ -307,10 +288,7 @@ if (length(unknown_institutions) > 0L) {
   )
 }
 
-
-# ----------------------------------------------------------
-# 7. Join supplemental addresses to NYSED institutions
-# ----------------------------------------------------------
+#' 7. Join supplemental addresses to NYSED institutions
 
 institution_addresses_final <- results |>
   left_join(
@@ -359,10 +337,7 @@ institution_addresses_final <- results |>
   ) |>
   arrange(tolower(institution))
 
-
-# ----------------------------------------------------------
-# 8. Prepare the About Markdown table
-# ----------------------------------------------------------
+#' 8. Prepare the About Markdown table
 
 about_markdown <- c(
   make_markdown_table(
@@ -402,10 +377,7 @@ about_markdown <- c(
   ""
 )
 
-
-# ----------------------------------------------------------
-# 9. Prepare the Home Markdown table
-# ----------------------------------------------------------
+#' 9. Prepare the Home Markdown table
 
 home_markdown <- c(
   make_markdown_table(
@@ -470,10 +442,7 @@ home_markdown <- c(
   ""
 )
 
-
-# ----------------------------------------------------------
-# 10. Create output directories
-# ----------------------------------------------------------
+#' 10. Create output directories
 
 data_directory <- here(
   "data",
@@ -496,10 +465,7 @@ dir.create(
   showWarnings = FALSE
 )
 
-
-# ----------------------------------------------------------
-# 11. Save CSV outputs
-# ----------------------------------------------------------
+#' 11. Save CSV outputs
 
 institutions_csv_path <- here(
   "data",
@@ -530,10 +496,7 @@ write.csv(
   fileEncoding = "UTF-8"
 )
 
-
-# ----------------------------------------------------------
-# 12. Save Markdown includes
-# ----------------------------------------------------------
+#' 12. Save Markdown includes
 
 about_markdown_path <- here(
   "_includes",
@@ -557,10 +520,7 @@ writeLines(
   useBytes = TRUE
 )
 
-
-# ----------------------------------------------------------
-# 13. Completion summary
-# ----------------------------------------------------------
+#' 13. Completion summary
 
 missing_addresses <- institution_addresses_final |>
   filter(is.na(address)) |>

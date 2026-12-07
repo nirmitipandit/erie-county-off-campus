@@ -1,6 +1,9 @@
-# ----------------------------------------------------------
-# 1. Packages and project root
-# ----------------------------------------------------------
+#' To do: Geocode Erie County institutions list from source("extract_institutions.r")
+#'
+#'Install once if you don't have these packages
+#' install.packages(c("dplyr", "here", "tidygeocoder"))
+#'
+#' 1. Packages and project root
 
 library(dplyr)
 library(here)
@@ -9,9 +12,7 @@ library(tidygeocoder)
 here::i_am("geocode_institutions.r")
 
 
-# ----------------------------------------------------------
-# 2. Read the institution-address output
-# ----------------------------------------------------------
+#' 2. Read the institution-address output
 
 input_path <- here(
   "data",
@@ -58,10 +59,7 @@ institutions <- institutions |>
     address = na_if(address, "Not available")
   )
 
-
-# ----------------------------------------------------------
-# 3. Geocode unique addresses using ArcGIS
-# ----------------------------------------------------------
+#' 3. Geocode unique addresses using ArcGIS
 
 addresses_to_geocode <- institutions |>
   filter(!is.na(address)) |>
@@ -84,10 +82,7 @@ geocoded_addresses <- addresses_to_geocode |>
     longitude
   )
 
-
-# ----------------------------------------------------------
-# 4. Join ArcGIS coordinates to all institution records
-# ----------------------------------------------------------
+#' 4. Join ArcGIS coordinates to all institution records
 
 institutions_geocoded <- institutions |>
   left_join(
@@ -126,10 +121,7 @@ institutions_geocoded <- institutions |>
     )
   )
 
-
-# ----------------------------------------------------------
-# 5. Save the results
-# ----------------------------------------------------------
+#' 5. Save the results
 
 output_path <- here(
   "data",
@@ -144,10 +136,7 @@ write.csv(
   fileEncoding = "UTF-8"
 )
 
-
-# ----------------------------------------------------------
-# 6. Print a review summary
-# ----------------------------------------------------------
+#' 6. Print a review summary
 
 print(
   institutions_geocoded |>
