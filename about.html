@@ -165,6 +165,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#nysed-higher-education-institution-directory" id="toc-nysed-higher-education-institution-directory" class="nav-link" data-scroll-target="#nysed-higher-education-institution-directory">NYSED Higher Education Institution Directory</a></li>
   <li><a href="#north-american-industry-classification-system-naics" id="toc-north-american-industry-classification-system-naics" class="nav-link" data-scroll-target="#north-american-industry-classification-system-naics">North American Industry Classification System (NAICS)</a></li>
   <li><a href="#american-community-survey-data" id="toc-american-community-survey-data" class="nav-link" data-scroll-target="#american-community-survey-data">American Community Survey Data</a></li>
+  <li><a href="#usda-snap-retailer-location-data" id="toc-usda-snap-retailer-location-data" class="nav-link" data-scroll-target="#usda-snap-retailer-location-data">USDA SNAP Retailer Location Data</a></li>
+  <li><a href="#nfta-metro-bus-rail-public-transit-data" id="toc-nfta-metro-bus-rail-public-transit-data" class="nav-link" data-scroll-target="#nfta-metro-bus-rail-public-transit-data">NFTA Metro Bus &amp; Rail Public Transit Data</a></li>
   <li><a href="#r-data-packages" id="toc-r-data-packages" class="nav-link" data-scroll-target="#r-data-packages">R data packages</a></li>
   </ul></li>
   <li><a href="#more-information" id="toc-more-information" class="nav-link" data-scroll-target="#more-information">More Information</a></li>
@@ -207,8 +209,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div id="callout-1" class="callout-1-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Although this project does not include components of AI data outputs, some code chunks were created with the “help” of Perplexity AI.</p>
-<p>Even though I personally do not encourage using AI in your daily tasks and refrain from using it in my daily life, I used Perplexity AI as a learning tool and as a testing ground to experiment with some of the ideas I have for this project as a complete beginner.</p>
-<p>Any output was checked against existing public resources like <a href="https://www.r-bloggers.com/">R-Bloggers</a>, <a href="https://stackoverflow.com/">Stack Overflow</a>, <a href="https://forum.posit.co/">Posit Community</a>, <a href="https://ropensci.org/">rOpenSci</a>, and <a href="https://www.reddit.com/r/RProject/">RProject subreddit</a>. For visual display references, I used <a href="https://quarto.org/docs/guide/">Quarto’s official guide</a>.</p>
+<p>Even though I personally do not encourage using AI in your daily tasks and refrain from using it in my daily life, I used Perplexity AI as a learning tool and as a testing ground to experiment with some of the ideas I have for this project as a complete beginner (who also happens to struggle with numbers in general).</p>
+<p>For instance, in my initial idea for the dashboard, I wanted to create a running comment dashboard of yelp reviews inspired by the <a href="https://www.r-bloggers.com/2017/10/not-mustard-exploring-mcdonalds-reviews-on-yelp-with-r/">Not Mustard</a> project, but wasn’t fully sure how to best incorporate it in this project. Since the inspiration project itself is outdated, a lot of the workflow was disrupted and I was trying to problem solve it using Perplexity and other publicly available resources listed below. Sadly, with how Yelp data works and discrepancies in retail locations, I wasn’t able to fully realize this idea. Other instances include cleaning up the presentation of my script to make it legible for a wider audience.</p>
+<p>Any output was * based on semester-long lectures and exercises from <a href="https://adamwilsonlabedu.github.io/geodatascience/">GEO-511 Spatial Data Science course</a> and <a href="https://www.datacamp.com">DataCamp tutorials for R</a>, and * referenced in existing public resources like <a href="https://www.r-bloggers.com/">R-Bloggers</a>, <a href="https://stackoverflow.com/">Stack Overflow</a>, <a href="https://forum.posit.co/">Posit Community</a>, <a href="https://ropensci.org/">rOpenSci</a>, and <a href="https://www.reddit.com/r/RProject/">RProject subreddit</a>.</p>
+<p>For visual display references, I used <a href="https://quarto.org/docs/guide/">Quarto’s official guide</a>.</p>
 <p>If you like any aspect of this project, I would highly recommend triple checking my data and resources before incorporating them into your own project.</p>
 <p>Thank you!</p>
 </div>
@@ -293,7 +297,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tbody>
 </table>
 <p>Institution list: <a href="https://data.nysed.gov/profile.php?county=14">NYSED Erie County profile</a>.</p>
-<p>NYSED list retrieved and table generated: 2026-11-07 (UTC).</p>
+<p>NYSED list retrieved and table generated: 2026-12-07 (UTC).</p>
 <p>Addresses are supplemental records maintained in extract_institutions.r. Source links identify the associated official websites. These websites are not automatically scraped for updated addresses during this workflow.</p>
 <p>The Sisters Charity Hospital School of Nursing entry uses the Sisters of Charity Hospital address: 2157 Main Street, Buffalo, NY 14214. The SUNY Buffalo entry uses 190 Founders Promenade, Getzville, NY 14068. Both locations were independently verified and selected by the project author.</p>
 <p>OpenStreetMap was not queried in this workflow because the live requests were timing out. No OSM feature matches are claimed.</p>
@@ -325,6 +329,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_void</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
+<hr>
 </section>
 <section id="data-sources" class="level2">
 <h2 class="anchored" data-anchor-id="data-sources">Data &amp; Sources</h2>
@@ -427,6 +432,54 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </ul>
 <p>Geography: Census Tracts in Erie County, NY</p>
 </section>
+<section id="usda-snap-retailer-location-data" class="level3">
+<h3 class="anchored" data-anchor-id="usda-snap-retailer-location-data">USDA SNAP Retailer Location Data</h3>
+<p><a href="https://experience.arcgis.com/experience/6728a9c2806340239326d9e6670083c3"><strong>SNAP Retailer Locator map</strong></a><br>
+<a href="https://www.fna.usda.gov/sites/default/files/resource-files/snap-retailer-locator-data2005-2025.zip"><strong>SNAP Retailer Historical Data</strong></a><br>
+<em>USDA Food and Nutrition Administration</em></p>
+<p>The Supplemental Nutrition Assistance Program (SNAP) is a program operated by the U.S.Department of Agriculture which provides food benefits to low-income families to supplement their grocery budget so they can afford the nutritious food essential to health and well-being.</p>
+<p>In this project, SNAP helps us understand the relationship between affordability and level of access to fresh, healthy food as being an important indicator of a thriving food environment. The historical data of SNAP retailers in Erie County shows the impact of federal policies on affordability over a period of 5 years, whereas the points location data shows the distribution of retailers, highlighting spatial inequities throughout the county.</p>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Is SNAP the only available program out there?
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>No.</strong></p>
+<p>Although SNAP is the primary form of how residents across the nation get healthy, nutritious food at a subsidized price, it is not the only form of assistance for <a href="https://www3.erie.gov/snap/benefits">Erie County residents</a>.<br>
+</p>
+<ul>
+<li><a href="https://www.health.ny.gov/prevention/nutrition/fmnp/">Farmers’ Market Nutrition Program</a><br>
+</li>
+<li><a href="https://www.health.ny.gov/prevention/nutrition/wic/">SNAP for Women, Infants, and Children (WIC)</a><br>
+</li>
+<li><a href="https://www.health.ny.gov/prevention/nutrition/hpnap/">Hunger Prevention and Nutrition Assistance Program (HPNAP)</a><br>
+</li>
+<li><a href="https://doubleupnys.com/">Double Up Food Bucks NY</a><br>
+</li>
+<li><a href="https://www.feedmorewny.org/programs-services/find-food/">Feed More NY</a><br>
+</li>
+</ul>
+<p>Additionally, students across Erie County higher education institutions have in-house food assistance provided through pantries, food markets, campus dining, etc.</p>
+</div>
+</div>
+</div>
+<p>Geography: Census Tracts in Erie County, NY</p>
+</section>
+<section id="nfta-metro-bus-rail-public-transit-data" class="level3">
+<h3 class="anchored" data-anchor-id="nfta-metro-bus-rail-public-transit-data">NFTA Metro Bus &amp; Rail Public Transit Data</h3>
+<p><a href="https://metro.nfta.com/about/developer-tools"><strong>Developer Tools</strong></a><br>
+<em>Niagara Frontier Transportation Authority</em></p>
+<p>As Western New York’s primary source for public transportation, NFTA provides information on bus and rail routes and stops that go through Erie and Niagara counties respectively. GIS files for the same were parsed to visualize transportation access for higher education institutions at census tract level.</p>
+<p>Geography: Erie &amp; Niagara County, New York</p>
+<hr>
+</section>
 <section id="r-data-packages" class="level3">
 <h3 class="anchored" data-anchor-id="r-data-packages">R data packages</h3>
 <p>This list includes some of the recurring R packages used to obtain public domain and/or open source data for creating dashboard outputs. It is a non-exhaustive list and will be updated frequently; does not include packages used to do analytic functions.</p>
@@ -440,7 +493,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="more-information" class="level2">
 <h2 class="anchored" data-anchor-id="more-information">More Information</h2>
 <div class="callout callout-style-default callout-note no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -449,7 +502,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <ol type="1">
 <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11025848/">Food deserts exposure, density of fast-food restaurants, and park access: Exploring the association of food and recreation environments with obesity and diabetes using global and local regression models</a></li>
@@ -457,12 +510,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><a href="https://www.sciencedirect.com/science/article/pii/S0197397524001747?via%3Dihub">Intermittent food deserts. Exploring the spatiotemporal dimension of the urban fresh food access in Chilean cities</a></li>
 <li><a href="https://ris.utwente.nl/ws/portalfiles/portal/451794331/s12571-023-01404-1.pdf">A method for estimating physical and economic food access at high spatial resolution</a></li>
 <li><a href="https://www.mdpi.com/1660-4601/20/10/5884">Food Insecurity in Higher Education: A Contemporary Review of Impacts and Explorations of Solutions</a></li>
+<li><a href="https://feedingnys.org/">Feeding New York State</a></li>
 </ol>
 </div>
 </div>
 </div>
 <div class="callout callout-style-default callout-note no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -471,7 +525,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <ol type="1">
 <li><a href="https://www.r-bloggers.com/2017/10/not-mustard-exploring-mcdonalds-reviews-on-yelp-with-r/">Not Mustard – Exploring McDonalds Reviews on Yelp with R</a></li>
@@ -483,7 +537,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <div class="callout callout-style-default callout-note no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -492,7 +546,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-8" class="callout-8-contents callout-collapse collapse">
+<div id="callout-9" class="callout-9-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>The goal of this project is to create a preliminary public resource for residents of Erie County, NY, who can use this dashboard either to educate themselves and their community about food insecurity in students, or utilize the data to create their own niche analytic frameworks.</p>
 <p>Some considerations for the future:<br>
